@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeWise: IoT model autopilot</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="home">
+<header class="hero"><div class="wrap">
+<h1>EdgeWise</h1>
+<p class="lead">Find the machine learning model that still works when your sensors don't.</p>
+
+<div id="drop">
+  <div class="target">
+    <b>Upload your dataset</b>
+    <button class="primary big-btn" id="browse">Choose CSV file</button>
+    <input type="file" id="file" accept=".csv,.tsv,.txt" hidden>
+    <p class="mut">or drag and drop it here (CSV or TSV, up to 20 MB)</p>
+  </div>
+  <div class="row samples"><span class="mut">No file? Try a sample:</span>
+    <button data-sample="room">Room occupancy</button>
+    <button data-sample="machine">Machine failure</button>
+    <button data-sample="energy">Energy use</button>
+  </div>
+</div>
+<p id="status" role="status"></p>
+<p class="fine">Your data stays in this browser and is not sent to a server. The samples are made-up data for demonstration.</p>
+
+<div class="demo">
+  <h2>Try breaking a sensor</h2>
+  <div class="row"><button data-fault="clean">Clean</button><button data-fault="noise">Noisy</button><button data-fault="missing">Missing</button><button data-fault="frozen">Frozen</button></div>
+  <svg class="trace" viewBox="0 0 1000 96" preserveAspectRatio="none" role="img" aria-label="Illustration of a sensor signal"><path id="signal" vector-effect="non-scaling-stroke"/></svg>
+  <label>Fault strength<input type="range" id="strength" min="10" max="90" value="50"></label>
+  <p id="signalText" role="status"></p>
+</div>
+</div></header>
+
+<div class="wrap info">
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>Upload</b><span>The site reads your columns and picks what to predict. You can change it.</span></li>
+<li><b>Train and test</b><span>It cleans the data, trains several models and damages the sensor readings on purpose.</span></li>
+<li><b>Explore</b><span>See the recommended model, try predictions and find out how each answer was reached.</span></li>
+</ol>
+<h2>Meet the models</h2>
+<p class="mut">Select a model to see how it works.</p>
+<div class="row" id="modelTabs"></div>
+<div class="panel" id="modelInfo" aria-live="polite"></div>
+<h2>What you get</h2>
+<div class="gets">
+  <div><b>A recommended model</b><p>Chosen from clean-data score, behaviour under faults and a memory budget you set.</p></div>
+  <div><b>Live predictions</b><p>Move the inputs and see the answer, with an explanation of how it was reached.</p></div>
+  <div><b>A visual report</b><p>Model comparison, confusion matrix or error charts, and input influence, ready to download.</p></div>
+</div>
+<h2>Before you upload</h2>
+<details open><summary>What kind of file works?</summary><p>A CSV or TSV table with column names in the first row, at least 30 rows and a column you want to predict. Large files are sampled to 5,000 rows.</p>
+<div class="scroll"><table><tr><th>temperature</th><th>light</th><th>co2</th><th>occupancy</th></tr><tr><td>22.4</td><td>130</td><td>510</td><td>empty</td></tr><tr><td>23.6</td><td>402</td><td>860</td><td>occupied</td></tr></table></div></details>
+<details><summary>What does not work?</summary><p>Images, audio, video, free-text documents and Excel files. Save an Excel sheet as CSV first.</p></details>
+<details><summary>Is my data sent anywhere?</summary><p>No. The analysis and training run inside your browser.</p></details>
+<details><summary>Can I trust the size estimate on a real device?</summary><p>Treat it as a guide. It has not been tested on hardware.</p></details>
+<p><button class="primary big-btn" id="toUpload">Upload a dataset</button></p>
+</div>
+</div>
+<div id="app" hidden>
+<div class="top"><div class="wrap"><span class="brand">EdgeWise</span><nav aria-label="Sections"><<button data-go="dataCard">Overview</button><button data-go="recoCard">Recommendation</button><button data-go="boardCard">Comparison</button><button data-go="faultCard">Sensor faults</button><button data-go="predCard">Prediction</button><button data-go="clusterCard">Clustering</button><button data-go="reportCard">Report</button></nav><button id="again">Upload another dataset</button></div></div>
+<div class="wrap">
+<p id="status2" role="status"></p>
+
+  <section class="card" id="dataCard"><h2>Dataset overview</h2><div id="taskBox" class="taskbox" role="status" hidden></div><div id="overview"></div></section>
+  <section class="card" id="prepCard"><h2>Data preparation <span class="mut">(editable)</span></h2>
+    <div class="cols"><label>Column to predict<select id="target"></select></label></div>
+    <h3>Input columns</h3><div class="row" id="features"></div>
+    <div id="decisions"></div>
+    <p><button class="primary" id="retrain">Train again with these choices</button></p>
+  </section>
+  <section class="card" id="doctorCard" hidden><h2>Data health check</h2><div id="doctor"></div></section>
+  <div id="results" hidden>
+    <section class="card" id="recoCard"><h2>Recommended model</h2>
+      <div id="reco"></div>
+      <div class="cols" style="margin-top:14px">
+        <label>What matters more: <b id="wLabel"></b><input type="range" id="weight" min="0" max="100" value="50"></label>
+        <label>Device memory budget for the model: <b id="bLabel"></b><input type="range" id="budget" min="0" max="10" value="6"></label>
+      </div>
+    </section>
+    <section class="card" id="boardCard"><h2>Model comparison</h2>
+      <div class="scroll" id="board"></div>
+      <p class="mut" id="boardNote"></p>
+      <h3>How the recommended model was chosen</h3><ul id="choice"></ul>
+    </section>
+    <section class="card" id="faultCard"><h2>Sensor fault analysis</h2>
+      <p class="mut">Drag to damage the test data more or less and watch every model react.</p>
+      <label>Fault strength: <b id="lLabel"></b><input type="range" id="level" min="0" max="100" step="5" value="30"></label>
+      <h3>What is fault strength?</h3>
+      <ul>
+        <li>It sets how badly the sensor readings are damaged. 0% means no noise and no gaps.</li>
+        <li><b>Noisy sensors:</b> random error is added. Higher strength means bigger errors, relative to how much that sensor normally varies.</li>
+        <li><b>Missing readings:</b> the strength is the chance that each reading is lost. At 30%, about 3 in 10 are removed.</li>
+        <li><b>Key sensor frozen:</b> the most important input is stuck at one value. The slider does not change this test.</li>
+        <li>Stronger faults usually lower the scores, and can change which model is recommended.</li>
+      </ul>
+      <div class="scroll" id="faults"></div>
+      <p class="row"><button class="primary" id="sheet">Generate spreadsheet</button><span class="mut">CSV file for the fault strength selected above</span></p>
+      <p class="mut" id="sheetMsg" role="status"></p>
+      <h3>Which inputs matter most</h3><div id="importance" class="scroll"></div>
+      <h3>Fix and retest</h3>
+      <p class="mut">Retrain the recommended model with simulated noise and gaps added to its training data.</p>
+      <button id="harden">Harden the model</button><div class="scroll" id="hardened"></div>
+    </section>
+    <section class="card" id="planCard"><h2>Sensor budget planner</h2>
+      <p class="mut">Find out which sensors you could leave out to cut hardware cost, and what that would cost in accuracy.</p>
+      <p><button class="primary" id="planRun">Analyse sensors</button></p>
+      <div id="planUI" hidden>
+        <h3>Sensor value and cost</h3>
+        <p class="mut">Value is each sensor's share of the prediction. Enter what each sensor costs you, in any unit (price, power, installation time).</p>
+        <div id="planCosts"></div>
+        <h3>Accuracy you can give up</h3>
+        <label>Allowed drop from using all sensors: <b id="planTL"></b><input type="range" id="planTarget" min="0" max="20" step="0.5" value="2"></label>
+        <div id="planOut" aria-live="polite" style="margin-top:12px"></div>
+        <p class="row"><button id="planGraph">Generate graph</button></p>
+        <div id="planChart" hidden></div>
+      </div></section>
+    <section class="card" id="predCard"><h2>Prediction</h2>
+      <label style="max-width:300px">Model<select id="predModel"></select></label>
+      <div class="cols" id="form" style="margin-top:10px"></div>
+      <p><button id="resetForm">Reset to typical values</button></p>
+      <p>Predicted <span id="predName"></span>:</p><p class="big" id="pred"></p><p id="conf" class="mut"></p><div id="why"></div>
+    </section>
+    <section class="card" id="clusterCard"><h2>Clustering analysis</h2><p class="mut">K-Means looks for natural groups without using the target.</p><button id="cluster">Find groups</button><div class="scroll" id="clusters"></div></section>
+    <section class="card" id="reportCard"><h2>Report</h2>
+      <p class="mut">Build a visual report with charts, the confusion matrix and your results.</p>
+      <div class="cols"><label>Report name (required)<input type="text" id="rTitle" maxlength="120" required aria-describedby="copied"></label><label>Prepared by (optional)<input type="text" id="rAuthor" maxlength="120"></label></div>
+      <p class="row"><button class="primary" id="gen">Generate report</button><button id="download" hidden>Download report</button><button id="copy">Copy text summary</button></p>
+      <p id="copied" class="mut" role="status"></p><textarea id="reportText" rows="8" style="width:100%" hidden readonly></textarea>
+      <div class="report" id="reportBody" hidden></div></section>
+  </div>
+</div>
+</div>
+</div>
+<script src="js/engine.js"></script>
+<script src="js/report.js"></script>
+<script src="js/app.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
