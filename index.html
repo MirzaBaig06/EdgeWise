@@ -6,7 +6,90 @@
 <title>EdgeWise: IoT model autopilot</title>
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--bg:#f1f3fb;--card:#fff;--ink:#161a3d;--mut:#575d82;--line:#dde0f0;--acc:#4338e0;--on:#fff;--accsoft:#ebe9ff;--warn:#7a5200;--warnsoft:#fff3d1;--bad:#b3261e;--hero:#1d1a5e;--signal:#5ee7df;--fault:#ff7a66}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0f26;--card:#191a3f;--ink:#eceefb;--mut:#a9aed0;--line:#2c2e5a;--acc:#9a94ff;--on:#0e0f26;--accsoft:#27255f;--warn:#ffd27a;--warnsoft:#3d3216;--bad:#ff9d94;--hero:#14134a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Figtree,system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,.big,.tile b,.brand{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif}
+h2{font-size:23px;margin:0 0 12px;line-height:1.2}h3{font-size:16px;margin:20px 0 6px}p{margin:8px 0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* home */
+.hero{background:var(--hero);color:#fff;padding:44px 0 56px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(56px,13vw,128px);font-weight:800;letter-spacing:-.04em;line-height:.95;margin:0}
+.lead{font-size:clamp(18px,2.4vw,23px);max-width:34ch;margin:16px 0 28px;color:#d9d8ff}
+.trace{display:block;width:100%;height:96px;margin:22px 0 26px}
+.trace path{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#drop{background:var(--card);color:var(--ink);border-radius:22px;padding:12px}
+.target{border:2px dashed var(--acc);border-radius:14px;padding:34px 18px;text-align:center}
+#drop.over .target{background:var(--accsoft)}
+.target b{display:block;font-size:22px;margin-bottom:14px}
+.samples{padding:14px 8px 4px;justify-content:center}
+.hero .fine{color:#c4c3f2;font-size:14px;max-width:70ch}
+#status{font-weight:600;min-height:1.5em;text-align:center;margin:8px 0 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;padding:40px 20px 60px;margin:0 auto;max-width:1040px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:4px solid var(--acc);padding-top:12px}
+.steps li b{display:block;font-size:18px}.steps li b::before{content:counter(s) ". "}.steps span{color:var(--mut)}
+
+/* results */
+.top{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:var(--hero);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:10px;padding-bottom:10px}
+.brand{font-size:22px;font-weight:800;margin-right:auto}
+.top nav{display:flex;gap:2px;overflow-x:auto;max-width:100%}
+.top nav button{background:none;border:0;color:#d9d8ff;padding:6px 10px;white-space:nowrap}
+.top nav button:hover{background:rgba(255,255,255,.12)}
+.top #again{background:var(--signal);color:#11122b;border:0;font-weight:700}
+#status2{margin-top:16px;font-weight:600}
+#app{padding-bottom:70px}
+.card{background:var(--card);border-radius:18px;padding:24px;margin-top:18px;scroll-margin-top:110px}
+#recoCard{border:2px solid var(--acc)}
+
+/* controls */
+select{max-width:100%}
+button,select,input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:var(--on);border-color:var(--acc)}
+button.big-btn{font-size:17px;padding:12px 26px}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--fault);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.center{justify-content:center}
+.mut{color:var(--mut)}.err{color:var(--bad)}.hero .err,#drop+#status.err{color:#ffb4a8}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:600}
+tr.best{background:var(--accsoft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--accsoft);border-radius:14px;padding:14px}.tile b{display:block;font-size:27px;line-height:1.2;margin-top:4px}
+.note{background:var(--warnsoft);color:var(--warn);border-radius:10px;padding:10px 14px;margin-top:10px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--acc)}
+#faults td:nth-child(n+3) .bar i{background:var(--fault)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.cols>*,.tiles>*{min-width:0}
+label{display:block;font-size:14px;color:var(--mut)}label select,label input[type=text]{width:100%}
+input[type=range]{margin:6px 0 0;width:100%;min-width:0;accent-color:var(--acc)}
+.chip{max-width:100%;overflow-wrap:anywhere;display:inline-flex;gap:6px;align-items:center;background:var(--accsoft);border-radius:20px;padding:5px 13px;color:var(--ink)}
+textarea{max-width:100%}.big{font-size:34px;font-weight:800;color:var(--acc);margin:4px 0 14px}
+
+.demo{margin-top:34px}.demo h2{margin-bottom:10px}.demo label{color:#d9d8ff;max-width:420px}.demo .trace{margin:14px 0 6px}
+.demo button{background:none;color:#fff;border-color:#6a66b8}.demo button[aria-pressed=true]{background:var(--signal);border-color:var(--signal);color:#11122b}
+.demo input:disabled{opacity:.4}.info p>.big-btn{margin-top:12px}#signalText{min-height:3.2em;color:#fff;max-width:70ch}
+.info{padding-top:20px;padding-bottom:60px}.info h2{margin-top:40px}.info .steps{padding:0;margin:0}
+#modelTabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.panel{background:var(--card);border-radius:18px;padding:6px 24px 16px;margin-top:14px;min-height:250px}
+.gets{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.gets>div{background:var(--accsoft);border-radius:16px;padding:18px}.gets b{font-size:18px}
+details{background:var(--card);border-radius:12px;padding:12px 18px;margin-top:10px}summary{cursor:pointer;font-weight:700}
+.plain{background:var(--accsoft);border-radius:12px;padding:12px 16px}.issue{padding:10px 0;border-bottom:1px solid var(--line)}.issue:last-child{border:0}.issue label{display:inline-flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;margin-top:4px}.taskbox{background:var(--accsoft);border:2px solid var(--acc);border-radius:14px;padding:14px 18px;margin-bottom:16px}.taskbox b{display:block;font-size:24px;color:var(--acc)}.taskbox p{margin:4px 0 0}
+.srow{display:grid;grid-template-columns:minmax(110px,1fr) 1.4fr 90px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.srow input{width:100%}.srow.shead{color:var(--mut);font-size:14px;font-weight:600}
+.chip.keep{background:var(--accsoft)}.chip.drop{background:none;border:1px dashed var(--line);color:var(--mut);text-decoration:line-through}
+@media (max-width:540px){.srow{grid-template-columns:1fr 80px}.srow>:nth-child(2){grid-column:1/3;grid-row:2}.srow.shead>:nth-child(2){display:none}}
+.pchart{width:100%;height:auto;display:block;max-width:760px}.pchart text{fill:var(--mut);font-size:12px;font-family:inherit}.pchart .ax{stroke:var(--line);stroke-width:1}.pchart .dot{fill:var(--line)}.pchart .fr{fill:none;stroke:var(--acc);stroke-width:2.5}.pchart .pt{fill:var(--acc);stroke:var(--card);stroke-width:2}.pchart .rec{fill:var(--signal);stroke:var(--acc);stroke-width:3}.pchart .th{stroke:var(--fault);stroke-width:1.5;stroke-dasharray:5 4}.pchart .thl{fill:var(--fault);paint-order:stroke;stroke:var(--card);stroke-width:4px}.pchart text.lb{fill:var(--ink);font-weight:600}
+@media (max-width:540px){.pchart text{font-size:16px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);font-size:14px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.drv{padding:10px 0;border-bottom:1px solid var(--line)}.drv:last-of-type{border:0}.drv svg{width:100%;max-width:560px;height:auto;display:block;margin-top:4px}.dh{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}.dh .v{font-variant-numeric:tabular-nums;color:var(--mut)}
+@keyframes flash{from{background:var(--accsoft)}to{background:transparent}}.flash{animation:flash 1.2s;border-radius:10px}@media (prefers-reduced-motion:reduce){.flash{animation:none}}
+#why details{margin-top:12px}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <div id="home">
@@ -140,9 +223,1250 @@
 </div>
 </div>
 </div>
-<script src="js/engine.js"></script>
-<script src="js/report.js"></script>
-<script src="js/app.js"></script>
-<script src="js/home.js"></script>
+<script>/* EdgeWise ML engine: no dependencies, runs in browser or Node */
+const EW = (() => {
+let seed = 42;
+const reseed = s => { seed = s; };
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() || 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mean = a => a.reduce((s, v) => s + v, 0) / (a.length || 1);
+const std = a => { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) ** 2))); };
+const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
+
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.slice(0, text.indexOf('\n') + 1 || text.length);
+  const delim = [',', ';', '\t', '|'].map(d => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"' && cur === '') q = true;
+    else if (c === delim) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(v => v.trim() !== '')) rows.push(row); row = []; }
+    else cur += c;
+  }
+  row.push(cur); if (row.some(v => v.trim() !== '')) rows.push(row);
+  if (rows.length < 2) throw new Error('The file needs a header row and data rows.');
+  const seen = {};
+  const header = rows[0].map((h, i) => { let n = h.trim() || 'column_' + (i + 1); if (seen[n]) n += '_' + (++seen[n]); else seen[n] = 1; return n; });
+  if (header.length < 2) throw new Error('The file needs at least two columns.');
+  return { header, rows: rows.slice(1).map(r => header.map((_, i) => (r[i] ?? '').trim())), delim };
+}
+
+const MISSING = /^(|na|n\/a|nan|null|none|\?|-)$/i;
+const NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+const DATE = /^(\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})([ T].*)?$|^\d{1,2}:\d{2}(:\d{2})?$/;
+
+function profile(data) {
+  return data.header.map((name, i) => {
+    const vals = data.rows.map(r => r[i]);
+    const present = vals.filter(v => !MISSING.test(v));
+    const uniq = new Set(present);
+    const nNum = present.filter(v => NUM.test(v)).length;
+    const nDate = present.filter(v => DATE.test(v)).length;
+    let type = 'category';
+    if (present.length && nNum / present.length > 0.95) type = 'number';
+    else if (present.length && nDate / present.length > 0.9) type = 'date';
+    const c = { name, i, type, missing: vals.length - present.length, unique: uniq.size };
+    if (type === 'number') {
+      const n = present.filter(v => NUM.test(v)).map(Number);
+      let lo = Infinity, hi = -Infinity; for (const v of n) { if (v < lo) lo = v; if (v > hi) hi = v; }
+      Object.assign(c, { min: lo, max: hi, mean: mean(n), std: std(n), median: median(n), integer: n.every(Number.isInteger) });
+    }
+    const counts = {}; for (const v of present) counts[v] = (counts[v] || 0) + 1;
+    c.top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 30);
+    // identifier or constant columns carry no learnable signal
+    let drop = null;
+    if (uniq.size <= 1) drop = 'only one value';
+    else if (type === 'date') drop = 'date/time (used for ordering only)';
+    else if (/^(id|uid|udi|index|row|sr\.?no|s\.?no|serial|unnamed.*)$|(_id|\sid)$/i.test(name) && uniq.size > present.length * 0.9) drop = 'looks like an ID';
+    else if (type === 'category' && uniq.size > Math.min(50, present.length * 0.5)) drop = 'too many different text values';
+    else if (type === 'number' && c.integer && uniq.size === vals.length && present.every((v, k) => k === 0 || Number(v) - Number(present[k - 1]) === 1)) drop = 'looks like a row number';
+    c.drop = drop;
+    return c;
+  });
+}
+
+const taskFor = c => c.type === 'number' && !(c.unique <= 10 && c.integer) ? 'regression' : 'classification';
+
+function guessTarget(cols) {
+  const ok = cols.filter(c => !c.drop && !(taskFor(c) === 'classification' && c.unique > 20));
+  if (!ok.length) return null;
+  const hint = /(target|label|class|output|outcome|result|status|fail|fault|occup|quality|activity|anomaly|species|price|consum|energy|demand|yield|rul|^y$)/i;
+  const score = c => (hint.test(c.name) ? 100 : 0) + (c.i === cols.length - 1 ? 50 : 0) + c.i / cols.length;
+  return ok.sort((a, b) => score(b) - score(a))[0].i;
+}
+
+// A feature that almost reproduces the target on its own is probably leaking the answer
+function findLeaks(data, cols, t, task, feats) {
+  const leaks = [];
+  const rows = data.rows.filter(r => !MISSING.test(r[t]));
+  for (const f of feats) {
+    if (task === 'regression' && cols[f].type === 'number') {
+      const p = rows.filter(r => NUM.test(r[f])).map(r => [+r[f], +r[t]]);
+      const mx = mean(p.map(v => v[0])), my = mean(p.map(v => v[1]));
+      let sxy = 0, sx = 0, sy = 0; for (const [x, y] of p) { sxy += (x - mx) * (y - my); sx += (x - mx) ** 2; sy += (y - my) ** 2; }
+      if (sx && sy && Math.abs(sxy / Math.sqrt(sx * sy)) > 0.998) leaks.push(f);
+    } else if (task === 'classification' && cols[f].unique <= 50) {
+      const m = new Map(); for (const r of rows) { if (!m.has(r[f])) m.set(r[f], new Set()); m.get(r[f]).add(r[t]); }
+      if ([...m.values()].every(s => s.size === 1) && rows.length / m.size > 5) leaks.push(f);
+    }
+  }
+  return leaks;
+}
+
+function prepare(data, cols, t, feats, opts = {}) {
+  reseed(opts.seed ?? 42);
+  const task = taskFor(cols[t]);
+  let rows = data.rows.filter(r => !MISSING.test(r[t]) && (task !== 'regression' || NUM.test(r[t])));
+  const notes = [];
+  if (rows.length < 30) throw new Error('At least 30 rows with a value in the target column are needed.');
+  if (!feats.length) throw new Error('No input columns are selected. Tick at least one above, then train again.');
+  const classes = task === 'classification' ? [...new Set(rows.map(r => r[t]))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) : null;
+  if (classes && classes.length < 2) throw new Error('The target has only one class.');
+  if (classes && classes.length > 20) throw new Error('The target has more than 20 classes.');
+  const cap = opts.cap || 5000;
+  const dateCol = cols.find(c => c.type === 'date');
+  let ordered = !!dateCol;
+  if (rows.length > cap) {
+    const keep = shuffle(rows.map((_, i) => i)).slice(0, cap).sort((a, b) => a - b);
+    notes.push(`Large file: using a random sample of ${cap} of ${rows.length} rows to keep training fast.`);
+    rows = keep.map(i => rows[i]);
+  }
+  const n = rows.length, a = Math.floor(n * 0.6), b = Math.floor(n * 0.8);
+  let idx = rows.map((_, i) => i), parts;
+  if (ordered) {
+    parts = [idx.slice(0, a), idx.slice(a, b), idx.slice(b)];
+    if (classes && !parts.every(p => new Set(p.map(i => rows[i][t])).size === classes.length)) {
+      ordered = false;
+      notes.push('A time column exists, but a time-ordered split would leave classes out, so a random split was used. Scores may be optimistic.');
+    } else notes.push(`Time column "${dateCol.name}" found: trained on earlier rows and tested on later ones (file order is assumed to be time order).`);
+  }
+  if (!ordered) {
+    parts = [[], [], []];
+    const groups = classes ? classes.map(c => idx.filter(i => rows[i][t] === c)) : [idx];
+    for (const g of groups) { shuffle(g); const x = Math.round(g.length * 0.6), y = Math.round(g.length * 0.8); parts[0].push(...g.slice(0, x)); parts[1].push(...g.slice(x, y)); parts[2].push(...g.slice(y)); }
+    parts.forEach(shuffle);
+  }
+  // fit preprocessing on training rows only
+  const enc = feats.map(f => {
+    const c = cols[f];
+    if (c.type === 'number') {
+      const v = parts[0].map(i => rows[i][f]).filter(s => NUM.test(s)).map(Number);
+      return { f, name: c.name, num: true, med: median(v), mean: mean(v), std: std(v) || 1, min: c.min, max: c.max, integer: c.integer };
+    }
+    const m = {}; for (const i of parts[0]) { const s = rows[i][f]; if (!MISSING.test(s)) m[s] = (m[s] || 0) + 1; }
+    const cats = Object.keys(m).sort((x, y) => m[y] - m[x]).slice(0, 20);
+    return { f, name: c.name, num: false, cats, mode: cats[0] };
+  });
+  const raw = i => enc.map(e => { const s = rows[i][e.f]; if (e.num) return NUM.test(s) ? +s : NaN; return MISSING.test(s) ? null : s; });
+  const y = i => classes ? classes.indexOf(rows[i][t]) : +rows[i][t];
+  const [train, val, test] = parts.map(p => ({ raw: p.map(raw), y: p.map(y) }));
+  const ys = classes ? null : { mean: mean(train.y), std: std(train.y) || 1 };
+  return { task, classes, enc, train, val, test, ys, notes, n, target: cols[t].name };
+}
+
+function transform(enc, raw) {
+  return raw.map(r => {
+    const out = [];
+    enc.forEach((e, k) => {
+      if (e.num) out.push(((Number.isNaN(r[k]) ? e.med : r[k]) - e.mean) / e.std);
+      else { const v = r[k] ?? e.mode; for (const c of e.cats) out.push(v === c ? 1 : 0); }
+    });
+    return out;
+  });
+}
+
+/* ---------- models: fit(X, y, K) returns {predict(x), bytes} ; K = 0 means regression ---------- */
+const argmax = a => a.reduce((b, v, i) => v > a[b] ? i : b, 0);
+const softmax = z => { const m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = e.reduce((p, v) => p + v, 0); return e.map(v => v / s); };
+
+function solve(A, b) {
+  const n = b.length;
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = c + 1; r < n; r++) { const f = A[r][c] / A[c][c]; for (let k = c; k < n; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  const w = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) { let s = b[r]; for (let k = r + 1; k < n; k++) s -= A[r][k] * w[k]; w[r] = s / A[r][r]; }
+  return w;
+}
+
+function linearRegression(X, y) {
+  const d = X[0].length + 1, A = Array.from({ length: d }, () => new Array(d).fill(0)), b = new Array(d).fill(0);
+  X.forEach((x, i) => { const v = [1, ...x]; for (let j = 0; j < d; j++) { b[j] += v[j] * y[i]; for (let k = 0; k < d; k++) A[j][k] += v[j] * v[k]; } });
+  for (let j = 0; j < d; j++) A[j][j] += j ? 1e-3 : 1e-9;
+  const w = solve(A, b);
+  return { predict: x => x.reduce((s, v, j) => s + v * w[j + 1], w[0]), bytes: d * 4, explain: () => ({ kind: 'sum' }) };
+}
+
+// logistic regression (softmax) and linear SVM (one-vs-rest hinge)
+function linearClassifier(kind) {
+  return (X, y, K) => {
+    const d = X[0].length, W = Array.from({ length: K }, () => new Array(d + 1).fill(0));
+    const idx = X.map((_, i) => i), epochs = Math.max(20, Math.min(150, Math.ceil(60000 / X.length)));
+    for (let ep = 0; ep < epochs; ep++) {
+      shuffle(idx);
+      const lr = (kind === 'svm' ? 0.05 : 0.2) / (1 + ep * 0.1);
+      for (const i of idx) {
+        const x = X[i], z = W.map(w => { let s = w[d]; for (let j = 0; j < d; j++) s += w[j] * x[j]; return s; });
+        const p = kind === 'logistic' ? softmax(z) : null;
+        for (let k = 0; k < K; k++) {
+          const t = y[i] === k ? 1 : -1;
+          const g = kind === 'logistic' ? p[k] - (y[i] === k ? 1 : 0) : (t * z[k] < 1 ? -t : 0);
+          const w = W[k];
+          for (let j = 0; j < d; j++) w[j] -= lr * (g * x[j] + 1e-4 * w[j]);
+          w[d] -= lr * g;
+        }
+      }
+    }
+    const z = x => W.map(w => x.reduce((s, v, j) => s + v * w[j], w[d]));
+    return { predict: x => argmax(z(x)), bytes: K * (d + 1) * 4, explain: x => kind === 'logistic' ? { kind: 'prob', v: softmax(z(x)) } : { kind: 'score', v: z(x) } };
+  };
+}
+
+function knn(X, y, K) {
+  const k = Math.min(7, X.length);
+  const nearest = x => {
+      const best = [];
+      for (let i = 0; i < X.length; i++) {
+        let s = 0; const r = X[i];
+        for (let j = 0; j < x.length; j++) { const t = r[j] - x[j]; s += t * t; }
+        if (best.length < k || s < best[best.length - 1][0]) { let p = best.length; while (p > 0 && best[p - 1][0] > s) p--; best.splice(p, 0, [s, y[i]]); if (best.length > k) best.pop(); }
+      }
+      return best.map(v => v[1]);
+  };
+  const count = l => { const c = new Array(K).fill(0); for (const v of l) c[v]++; return c; };
+  return {
+    predict: x => K ? argmax(count(nearest(x))) : mean(nearest(x)),
+    explain: x => K ? { kind: 'neighbours', v: count(nearest(x)) } : { kind: 'values', v: nearest(x) },
+    bytes: X.length * (X[0].length + 1) * 4
+  };
+}
+
+function naiveBayes(X, y, K) {
+  const d = X[0].length;
+  const stats = Array.from({ length: K }, (_, k) => {
+    const r = X.filter((_, i) => y[i] === k);
+    const mu = [], v = [];
+    for (let j = 0; j < d; j++) { const c = r.map(x => x[j]); const m = mean(c); mu.push(m); v.push(mean(c.map(z => (z - m) ** 2)) + 1e-2); }
+    return { lp: Math.log((r.length + 1) / (X.length + K)), mu, v };
+  });
+  const z = x => stats.map(s => x.reduce((a, z, j) => a - 0.5 * Math.log(s.v[j]) - (z - s.mu[j]) ** 2 / (2 * s.v[j]), s.lp));
+  return { predict: x => argmax(z(x)), bytes: K * (2 * d + 1) * 4, explain: x => ({ kind: 'prob', v: softmax(z(x)) }) };
+}
+
+function buildTree(X, y, K, ids, o, depth, imp) {
+  const n = ids.length;
+  let counts, sum = 0, sq = 0, impurity;
+  if (K) { counts = new Array(K).fill(0); for (const i of ids) counts[y[i]]++; impurity = n - counts.reduce((s, c) => s + c * c, 0) / n; }
+  else { for (const i of ids) { sum += y[i]; sq += y[i] * y[i]; } impurity = sq - sum * sum / n; }
+  const leaf = () => { o.nodes++; return { v: K ? argmax(counts) : sum / n, p: K ? counts.map(c => c / n) : null }; };
+  if (depth >= o.maxDepth || n < o.minSplit || impurity < 1e-9) return leaf();
+  const d = X[0].length;
+  let feats = [...Array(d).keys()]; if (o.mtry < d) feats = shuffle(feats).slice(0, o.mtry);
+  let best = null;
+  for (const j of feats) {
+    const s = ids.slice().sort((a, b) => X[a][j] - X[b][j]);
+    const L = K ? new Array(K).fill(0) : null; let ls = 0, lq = 0;
+    let lsq = 0, rsq = K ? counts.reduce((a, c) => a + c * c, 0) : 0;
+    for (let p = 0; p < n - 1; p++) {
+      const i = s[p], nl = p + 1, nr = n - nl;
+      if (K) { const c = y[i]; lsq += 2 * L[c] + 1; rsq -= 2 * (counts[c] - L[c]) - 1; L[c]++; }
+      else { ls += y[i]; lq += y[i] * y[i]; }
+      if (X[i][j] === X[s[p + 1]][j] || nl < o.minLeaf || nr < o.minLeaf) continue;
+      const child = K ? (nl - lsq / nl) + (nr - rsq / nr) : (lq - ls * ls / nl) + ((sq - lq) - (sum - ls) ** 2 / nr);
+      if (!best || child < best.child) best = { child, j, t: (X[i][j] + X[s[p + 1]][j]) / 2 };
+    }
+  }
+  if (!best || impurity - best.child < 1e-9) return leaf();
+  imp[best.j] += impurity - best.child;
+  const l = [], r = []; for (const i of ids) (X[i][best.j] <= best.t ? l : r).push(i);
+  o.nodes++;
+  return { j: best.j, t: best.t, l: buildTree(X, y, K, l, o, depth + 1, imp), r: buildTree(X, y, K, r, o, depth + 1, imp) };
+}
+const walk = (node, x) => { while (node.l) node = x[node.j] <= node.t ? node.l : node.r; return node; };
+
+function decisionTree(X, y, K) {
+  const o = { maxDepth: 8, minSplit: 8, minLeaf: 3, mtry: Infinity, nodes: 0 }, imp = new Array(X[0].length).fill(0);
+  const root = buildTree(X, y, K, X.map((_, i) => i), o, 0, imp);
+  const path = x => { const steps = []; let n = root; while (n.l) { const left = x[n.j] <= n.t; steps.push({ j: n.j, t: n.t, left }); n = left ? n.l : n.r; } return { kind: 'path', steps }; };
+  return { predict: x => walk(root, x).v, bytes: o.nodes * 12, imp, explain: path };
+}
+
+function randomForest(X, y, K) {
+  const d = X[0].length, trees = [], imp = new Array(d).fill(0); let nodes = 0;
+  for (let t = 0; t < 30; t++) {
+    const ids = Array.from({ length: Math.min(X.length, 3000) }, () => Math.floor(rnd() * X.length));
+    const o = { maxDepth: 10, minSplit: 6, minLeaf: 2, mtry: Math.max(1, Math.round(K ? Math.sqrt(d) : d * 0.6)), nodes: 0 };
+    trees.push(buildTree(X, y, K, ids, o, 0, imp)); nodes += o.nodes;
+  }
+  return {
+    predict: x => {
+      if (!K) return mean(trees.map(t => walk(t, x).v));
+      const s = new Array(K).fill(0); for (const t of trees) { const p = walk(t, x).p; for (let k = 0; k < K; k++) s[k] += p[k]; } return argmax(s);
+    },
+    bytes: nodes * 12, imp,
+    explain: x => {
+      const v = trees.map(t => walk(t, x).v);
+      if (!K) return { kind: 'trees', v };
+      const c = new Array(K).fill(0); for (const t of trees) walk(t, x).p.forEach((p, k) => { c[k] += p / trees.length; }); return { kind: 'forest', v: c };
+    }
+  };
+}
+
+// multi-class AdaBoost (SAMME) with shallow trees, using weighted resampling
+function adaBoost(X, y, K) {
+  const n = X.length; let w = new Array(n).fill(1 / n); const learners = []; let nodes = 0;
+  for (let m = 0; m < 30; m++) {
+    const cum = []; w.reduce((s, v, i) => (cum[i] = s + v), 0);
+    const ids = Array.from({ length: n }, () => { const u = rnd() * cum[n - 1]; let lo = 0, hi = n - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (cum[md] < u) lo = md + 1; else hi = md; } return lo; });
+    const o = { maxDepth: 2, minSplit: 4, minLeaf: 1, mtry: Infinity, nodes: 0 };
+    const tree = buildTree(X, y, K, ids, o, 0, new Array(X[0].length).fill(0));
+    const wrong = X.map((x, i) => walk(tree, x).v !== y[i]);
+    const err = w.reduce((s, v, i) => s + (wrong[i] ? v : 0), 0);
+    if (err >= 1 - 1 / K) continue;
+    const alpha = Math.log((1 - err + 1e-10) / (err + 1e-10)) + Math.log(K - 1);
+    learners.push({ tree, alpha }); nodes += o.nodes;
+    if (err < 1e-10) break;
+    w = w.map((v, i) => wrong[i] ? v * Math.exp(alpha) : v);
+    const s = w.reduce((a, v) => a + v, 0); w = w.map(v => v / s);
+  }
+  const votes = x => { const s = new Array(K).fill(0); for (const l of learners) s[walk(l.tree, x).v] += l.alpha; return s; };
+  return { predict: x => argmax(votes(x)), bytes: nodes * 12 + learners.length * 4, explain: x => { const s = votes(x), t = s.reduce((a, v) => a + v, 0) || 1; return { kind: 'boost', v: s.map(v => v / t), n: learners.length }; } };
+}
+
+function neuralNet(X, y, K) {
+  const d = X[0].length, H = 16, O = K || 1;
+  const W1 = Array.from({ length: H }, () => Array.from({ length: d + 1 }, () => gauss() / Math.sqrt(d + 1)));
+  const W2 = Array.from({ length: O }, () => Array.from({ length: H + 1 }, () => gauss() / Math.sqrt(H + 1)));
+  const fwd = x => {
+    const h = W1.map(w => { let s = w[d]; for (let j = 0; j < d; j++) s += w[j] * x[j]; return Math.tanh(s); });
+    const o = W2.map(w => { let s = w[H]; for (let j = 0; j < H; j++) s += w[j] * h[j]; return s; });
+    return { h, o };
+  };
+  const idx = X.map((_, i) => i), epochs = Math.max(30, Math.min(300, Math.ceil(120000 / X.length)));
+  for (let ep = 0; ep < epochs; ep++) {
+    shuffle(idx); const lr = 0.03 / (1 + ep * 3 / epochs);
+    for (const i of idx) {
+      const x = X[i], { h, o } = fwd(x);
+      const g = K ? softmax(o).map((p, k) => p - (y[i] === k ? 1 : 0)) : [Math.max(-3, Math.min(3, o[0] - y[i]))];
+      const gh = h.map((v, a) => (1 - v * v) * g.reduce((s, gk, k) => s + gk * W2[k][a], 0));
+      for (let k = 0; k < O; k++) { for (let a = 0; a < H; a++) W2[k][a] -= lr * g[k] * h[a]; W2[k][H] -= lr * g[k]; }
+      for (let a = 0; a < H; a++) { for (let j = 0; j < d; j++) W1[a][j] -= lr * gh[a] * x[j]; W1[a][d] -= lr * gh[a]; }
+    }
+  }
+  return { predict: x => K ? argmax(fwd(x).o) : fwd(x).o[0], bytes: (H * (d + 1) + O * (H + 1)) * 4, explain: x => K ? { kind: 'prob', v: softmax(fwd(x).o) } : { kind: 'net' } };
+}
+
+const MODELS = {
+  classification: [['Logistic regression', linearClassifier('logistic')], ['k-Nearest neighbours', knn], ['Naive Bayes', naiveBayes], ['Linear SVM', linearClassifier('svm')], ['Decision tree', decisionTree], ['Random forest', randomForest], ['AdaBoost', adaBoost], ['Neural network', neuralNet]],
+  regression: [['Linear regression', linearRegression], ['k-Nearest neighbours', knn], ['Decision tree', decisionTree], ['Random forest', randomForest], ['Neural network', neuralNet]]
+};
+
+/* ---------- training, scoring, faults ---------- */
+function fitModel(P, fit, rawX, y) {
+  const X = transform(P.enc, rawX), K = P.classes ? P.classes.length : 0;
+  const yy = K ? y : y.map(v => (v - P.ys.mean) / P.ys.std);
+  const m = fit(X, yy, K);
+  const explain = row => {
+    const r = m.explain(transform(P.enc, [row])[0]);
+    const slots = P.enc.flatMap((e, k) => e.num ? [{ e, k }] : e.cats.map(cat => ({ e, k, cat })));
+    if (r.kind === 'path') r.steps = r.steps.map(s => {
+      const { e, cat } = slots[s.j];
+      if (e.num) return { name: e.name, value: Number.isNaN(row[s.k]) ? e.med : row[slots[s.j].k], op: s.left ? 'at most' : 'above', limit: s.t * e.std + e.mean };
+      return { name: e.name, value: row[slots[s.j].k], op: s.left ? 'is not' : 'is', limit: cat };
+    });
+    if (!K && (r.kind === 'values' || r.kind === 'trees')) r.v = r.v.map(v => v * P.ys.std + P.ys.mean);
+    return r;
+  };
+  return { explain, bytes: m.bytes, imp: m.imp, predictRaw: rows => transform(P.enc, rows).map(x => { const o = m.predict(x); return K ? o : o * P.ys.std + P.ys.mean; }) };
+}
+
+function metrics(P, y, p) {
+  if (P.classes) {
+    const K = P.classes.length, cm = Array.from({ length: K }, () => new Array(K).fill(0));
+    y.forEach((v, i) => cm[v][p[i]]++);
+    const present = [...Array(K).keys()].filter(k => cm[k].some(v => v) || cm.some(r => r[k]));
+    const f1 = mean(present.map(k => { const tp = cm[k][k], fn = cm[k].reduce((s, v) => s + v, 0) - tp, fp = cm.reduce((s, r) => s + r[k], 0) - tp; return tp ? 2 * tp / (2 * tp + fp + fn) : 0; }));
+    return { score: f1, f1, accuracy: mean(y.map((v, i) => v === p[i] ? 1 : 0)), cm };
+  }
+  const m = mean(y), sse = y.reduce((s, v, i) => s + (v - p[i]) ** 2, 0), sst = y.reduce((s, v) => s + (v - m) ** 2, 0);
+  const r2 = sst ? 1 - sse / sst : 0;
+  return { score: r2, r2, mae: mean(y.map((v, i) => Math.abs(v - p[i]))), rmse: Math.sqrt(sse / y.length) };
+}
+
+// level 0..1. noise: std dev = level x sensor spread; missing: share of values lost; frozen: key sensor stuck
+function applyFault(P, rows, type, level, key) {
+  const stuck = rows[0] ? rows[0][key] : 0;
+  return rows.map(r => r.map((v, k) => {
+    const e = P.enc[k];
+    if (type === 'noise') return e.num && !Number.isNaN(v) ? v + gauss() * e.std * level : v;
+    if (type === 'missing') return rnd() < level ? (e.num ? NaN : null) : v;
+    if (type === 'frozen') return k === key ? stuck : v;
+    return v;
+  }));
+}
+const FAULTS = ['noise', 'missing', 'frozen'];
+function stress(P, model, set, level, key) {
+  const out = {};
+  for (const f of FAULTS) {
+    reseed(1000 + FAULTS.indexOf(f)); // same damaged data for every model
+    out[f] = metrics(P, set.y, model.predictRaw(applyFault(P, set.raw, f, level, key))).score;
+  }
+  out.mean = mean(FAULTS.map(f => out[f]));
+  return out;
+}
+
+// which input matters most: shuffle one column at a time and measure the score drop
+function importance(P, model, set) {
+  const base = metrics(P, set.y, model.predictRaw(set.raw)).score;
+  return P.enc.map((e, k) => {
+    reseed(7 + k);
+    const col = shuffle(set.raw.map(r => r[k]));
+    return { name: e.name, k, drop: base - metrics(P, set.y, model.predictRaw(set.raw.map((r, i) => r.map((v, j) => j === k ? col[i] : v)))).score };
+  }).sort((a, b) => b.drop - a.drop);
+}
+
+function hardenedData(P, level) {
+  reseed(99);
+  const raw = P.train.raw.slice(), y = P.train.y.slice();
+  P.train.raw.forEach((r, i) => {
+    raw.push(r.map((v, k) => {
+      const e = P.enc[k], u = rnd();
+      if (u < level * 0.8) return e.num ? NaN : null;
+      return e.num && !Number.isNaN(v) ? v + gauss() * e.std * level : v;
+    })); y.push(P.train.y[i]);
+  });
+  return { raw, y };
+}
+
+function kmeans(data, cols, feats, cap = 3000) {
+  reseed(5);
+  let rows = data.rows; if (rows.length > cap) rows = shuffle(rows.slice()).slice(0, cap);
+  const f = feats.filter(i => cols[i].type === 'number');
+  if (f.length < 2) return null;
+  const X = rows.map(r => f.map(i => ((NUM.test(r[i]) ? +r[i] : cols[i].median) - cols[i].mean) / (cols[i].std || 1)));
+  const d2 = (a, b) => a.reduce((s, v, j) => s + (v - b[j]) ** 2, 0);
+  const run = k => {
+    let C = [X[Math.floor(rnd() * X.length)]];
+    while (C.length < k) { const d = X.map(x => Math.min(...C.map(c => d2(x, c)))); let u = rnd() * d.reduce((s, v) => s + v, 0), i = 0; while ((u -= d[i]) > 0 && i < X.length - 1) i++; C.push(X[i]); }
+    let lab = [];
+    for (let it = 0; it < 30; it++) {
+      lab = X.map(x => argmax(C.map(c => -d2(x, c))));
+      C = C.map((c, a) => { const m = X.filter((_, i) => lab[i] === a); return m.length ? c.map((_, j) => mean(m.map(x => x[j]))) : c; });
+    }
+    const S = shuffle(X.map((_, i) => i)).slice(0, 400);
+    const sil = mean(S.map(i => {
+      const ds = Array.from({ length: k }, () => []);
+      for (const j of S) if (j !== i) ds[lab[j]].push(Math.sqrt(d2(X[i], X[j])));
+      const own = ds[lab[i]]; if (!own.length) return 0;
+      const a = mean(own), b = Math.min(...ds.filter((v, c) => c !== lab[i] && v.length).map(mean));
+      return Number.isFinite(b) ? (b - a) / Math.max(a, b) : 0;
+    }));
+    return { k, sil, lab, C };
+  };
+  const best = [2, 3, 4, 5, 6].map(run).sort((a, b) => b.sil - a.sil)[0];
+  return { k: best.k, silhouette: best.sil, features: f.map(i => cols[i].name), groups: best.C.map((c, a) => ({ size: best.lab.filter(l => l === a).length, centre: c.map((v, j) => v * (cols[f[j]].std || 1) + cols[f[j]].mean) })) };
+}
+
+return { parseCSV, profile, taskFor, guessTarget, findLeaks, prepare, transform, MODELS, fitModel, metrics, stress, importance, hardenedData, applyFault, kmeans, reseed, rnd, gauss, MISSING, NUM };
+})();
+if (typeof module !== 'undefined') module.exports = EW;
+</script>
+<script>/* Visual report: inline SVG charts so the downloaded file is self-contained */
+const EWReport = (() => {
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = v => !Number.isFinite(v) ? '-' : Math.abs(v) >= 1000 ? v.toFixed(0) : +v.toPrecision(3) + '';
+const cut = (s, n = 24) => String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s);
+const BLUE = '#2a78d6', ORANGE = '#eb6834', AQUA = '#1baf7a', INK = '#161a3d', MUT = '#575d82', GRID = '#dde0f0';
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 12}" fill="${o.fill || INK}" text-anchor="${o.a || 'start'}"${o.b ? ' font-weight="700"' : ''}>${esc(s)}</text>`;
+const svg = (w, h, label, body) => `<div class="rscroll"><svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${w}px;min-width:${Math.min(w, 460)}px;font-family:system-ui,sans-serif" role="img" aria-label="${esc(label)}">${body}</svg></div>`;
+const legend = items => `<p class="legend">${items.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</p>`;
+const table = (head, rows) => `<div class="rscroll"><table><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+// horizontal bars; rows: [label, [values]]
+function hbars(label, rows, colors, names, show, max) {
+  const bh = 12, gap = 2, group = names.length * (bh + gap) + 12, left = 170, W = 640, span = W - left - 70;
+  const body = rows.map(([name, vals], i) => {
+    const y = 6 + i * group;
+    return T(left - 8, y + group / 2 - 3, cut(name), { a: 'end' }) + vals.map((v, k) => {
+      const w = Math.max(0, Math.min(1, v / max)) * span, yy = y + k * (bh + gap);
+      return `<rect x="${left}" y="${yy}" width="${w}" height="${bh}" rx="3" fill="${colors[k]}"><title>${esc(name)}, ${esc(names[k])}: ${esc(show(v))}</title></rect>` + T(left + w + 6, yy + 10, show(v), { size: 11, fill: MUT });
+    }).join('');
+  }).join('');
+  return svg(W, rows.length * group + 8, label, `<line x1="${left}" y1="0" x2="${left}" y2="${rows.length * group + 4}" stroke="${GRID}"/>` + body);
+}
+
+function columns(label, names, values, xTitle) {
+  const W = 640, H = 250, max = Math.max(...values, 1), step = 580 / values.length;
+  return svg(W, H, label, `<line x1="40" y1="200" x2="620" y2="200" stroke="${GRID}"/>` + values.map((v, i) => {
+    const h = v / max * 165, x = 40 + i * step + 2;
+    return `<rect x="${x}" y="${200 - h}" width="${Math.min(step - 4, 90)}" height="${h}" rx="3" fill="${BLUE}"><title>${esc(names[i])}: ${v} rows</title></rect>` +
+      T(x + Math.min(step - 4, 90) / 2, 194 - h, v, { a: 'middle', size: 11, fill: MUT }) +
+      (values.length <= 8 || i % 2 === 0 ? T(x + Math.min(step - 4, 90) / 2, 216, cut(names[i], 12), { a: 'middle', size: 11 }) : '');
+  }).join('') + T(330, 242, xTitle, { a: 'middle', fill: MUT }));
+}
+
+function confusion(classes, cm) {
+  const n = classes.length, cell = Math.max(34, Math.min(100, 440 / n)), left = 140, top = 46, W = left + n * cell + 10, H = top + n * cell + 10;
+  let body = T(left + n * cell / 2, 14, 'Predicted', { a: 'middle', fill: MUT }) + T(8, top - 8, 'Actual', { fill: MUT });
+  classes.forEach((c, i) => { body += T(left + i * cell + cell / 2, top - 8, cut(c, Math.floor(cell / 8)), { a: 'middle' }) + T(left - 8, top + i * cell + cell / 2 + 4, cut(c, 18), { a: 'end' }); });
+  cm.forEach((row, i) => {
+    const total = row.reduce((s, v) => s + v, 0) || 1;
+    row.forEach((v, j) => {
+      const share = v / total, mix = (a, b) => Math.round(a + (b - a) * share);
+      body += `<rect x="${left + j * cell + 1}" y="${top + i * cell + 1}" width="${cell - 2}" height="${cell - 2}" rx="4" fill="rgb(${mix(236, 18)},${mix(243, 68)},${mix(252, 140)})"><title>Actual ${esc(classes[i])}, predicted ${esc(classes[j])}: ${v}</title></rect>` +
+        T(left + j * cell + cell / 2, top + i * cell + cell / 2 + (n > 8 ? 4 : 0), v, { a: 'middle', size: n > 8 ? 11 : 17, b: 1, fill: share > 0.5 ? '#fff' : INK }) +
+        (n <= 8 ? T(left + j * cell + cell / 2, top + i * cell + cell / 2 + 17, (share * 100).toFixed(0) + '%', { a: 'middle', size: 11, fill: share > 0.5 ? '#fff' : MUT }) : '');
+    });
+  });
+  return svg(W, H, 'Confusion matrix', body);
+}
+
+function lines(label, xs, series, show) {
+  const W = 640, H = 270, all = series.flatMap(s => s.v), lo = Math.min(0, ...all.map(v => Math.max(v, -1))), hi = 1;
+  const X = i => 55 + i * 540 / (xs.length - 1), Y = v => 220 - (Math.max(v, lo) - lo) / (hi - lo) * 200;
+  let body = '';
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; body += `<line x1="55" y1="${Y(v)}" x2="595" y2="${Y(v)}" stroke="${GRID}"/>` + T(48, Y(v) + 4, show(v), { a: 'end', size: 11, fill: MUT }); }
+  xs.forEach((x, i) => { body += T(X(i), 238, x + '%', { a: 'middle', size: 11 }); });
+  for (const s of series) body += `<polyline fill="none" stroke="${s.color}" stroke-width="2" points="${s.v.map((v, i) => `${X(i)},${Y(v)}`).join(' ')}"/>` +
+    s.v.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s.color}" stroke="#fff" stroke-width="1.5"><title>${esc(s.name)} at ${xs[i]}% strength: ${esc(show(v))}</title></circle>`).join('');
+  return svg(W, H, label, body + T(325, 262, 'Fault strength', { a: 'middle', fill: MUT }));
+}
+
+function scatter(actual, pred) {
+  const all = [...actual, ...pred], lo = Math.min(...all), hi = Math.max(...all), sc = v => (v - lo) / ((hi - lo) || 1);
+  return svg(440, 400, 'Actual against predicted values', `<path d="M50 10V350H430" fill="none" stroke="${GRID}"/><line x1="50" y1="350" x2="430" y2="10" stroke="${MUT}" stroke-dasharray="4"/>` +
+    actual.slice(0, 500).map((v, i) => `<circle cx="${50 + sc(v) * 380}" cy="${350 - sc(pred[i]) * 340}" r="3" fill="${BLUE}" opacity=".6"><title>Actual ${fmt(v)}, predicted ${fmt(pred[i])}</title></circle>`).join('') +
+    T(50, 366, fmt(lo), { size: 11 }) + T(430, 366, fmt(hi), { a: 'end', size: 11 }) + T(44, 350, fmt(lo), { a: 'end', size: 11 }) + T(44, 18, fmt(hi), { a: 'end', size: 11 }) +
+    T(240, 390, 'Actual', { a: 'middle', fill: MUT }) + `<text transform="translate(14 180) rotate(-90)" text-anchor="middle" font-size="12" fill="${MUT}">Predicted</text>`);
+}
+
+function histogram(values, bins = 10) {
+  const lo = Math.min(...values), hi = Math.max(...values), w = (hi - lo) / bins || 1, c = new Array(bins).fill(0);
+  for (const v of values) c[Math.min(bins - 1, Math.floor((v - lo) / w))]++;
+  return { names: c.map((_, i) => fmt(lo + i * w)), counts: c };
+}
+
+function build(S, o) {
+  const P = S.P, b = S.best, cls = !!P.classes;
+  const metric = cls ? 'F1 score' : 'R²', show = cls ? v => (v * 100).toFixed(1) + '%' : v => v.toFixed(2);
+  const ys = [...P.train.y, ...P.val.y, ...P.test.y], pred = b.m.predictRaw(P.test.raw);
+  const parts = [];
+  const sec = (title, text, body) => parts.push(`<section><h3>${esc(title)}</h3><p>${esc(text)}</p>${body}</section>`);
+
+  const tiles = [['Recommended model', b.name], [metric + ' (final check)', show(b.test.score)], cls ? ['Accuracy', show(b.test.accuracy)] : ['Average error (MAE)', fmt(b.test.mae)], [metric + ' under faults', show(b.stress.mean)], ['Estimated size', o.size(b.m.bytes)]];
+  sec('Summary', `Task: ${P.task} of "${P.target}" from ${P.enc.length} input column(s), using ${P.n} rows (60% training, 20% model choice, 20% final check).`,
+    `<div class="rtiles">${tiles.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` + table(['Input columns'], [[P.enc.map(e => e.name).join(', ')]]));
+
+  if (o.summary) sec('Key findings', o.summary, '');
+
+  if (cls) sec('Class balance', 'Number of rows for each answer in the data used.', columns('Rows per class', P.classes, P.classes.map((_, k) => ys.filter(v => v === k).length), P.target));
+  else { const h = histogram(ys); sec('Distribution of the target', 'How many rows fall in each range. Labels show where each range starts.', columns('Distribution of target values', h.names, h.counts, P.target)); }
+
+  const order = [...S.models].sort((a, c) => c.val.score - a.val.score);
+  sec('Model comparison', `${metric} on the model-choosing rows, with clean data and with simulated sensor faults at ${o.level}% strength.`,
+    legend([['Clean data', BLUE], ['With faults', ORANGE]]) + hbars('Model comparison', order.map(x => [x.name, [x.val.score, x.stress.mean]]), [BLUE, ORANGE], ['clean', 'faults'], show, 1) +
+    table(['Model', 'Clean', 'With faults', 'Size (est.)'], order.map(x => [x.name, show(x.val.score), show(x.stress.mean), o.size(x.m.bytes)])));
+
+  if (cls) {
+    const cm = b.test.cm;
+    sec('Confusion matrix', `${b.name} on the final-check rows. The diagonal holds correct answers. Shading and percentages are shares of each actual class.`, confusion(P.classes, cm));
+    sec('Score for each class', 'Precision: how often a predicted class is right. Recall: how many true cases were found.',
+      table(['Class', 'Precision', 'Recall', 'F1 score', 'Rows'], P.classes.map((c, k) => {
+        const tp = cm[k][k], act = cm[k].reduce((s, v) => s + v, 0), pr = cm.reduce((s, r) => s + r[k], 0);
+        return [c, pr ? show(tp / pr) : '-', act ? show(tp / act) : '-', act + pr ? show(2 * tp / (act + pr)) : '-', act];
+      })));
+  } else {
+    sec('Actual against predicted', `${b.name} on the final-check rows. Points on the dashed line are exact.`, scatter(P.test.y, pred));
+    const h = histogram(P.test.y.map((v, i) => pred[i] - v));
+    sec('Prediction errors', 'Predicted minus actual. A good model has most errors close to zero.', columns('Distribution of errors', h.names, h.counts, 'Error (start of each range)'));
+  }
+
+  const top = S.imp.slice(0, 10), max = Math.max(...top.map(v => v.drop), 1e-9);
+  sec('Which inputs matter most', `Drop in ${metric} when one input is scrambled, measured with ${S.impModel}. A longer bar means more influence.`,
+    hbars('Input influence', top.map(v => [v.name, [Math.max(0, v.drop)]]), [BLUE], ['drop in score'], v => cls ? (v * 100).toFixed(1) + ' pts' : v.toFixed(3), max));
+
+  const levels = [0, 10, 20, 30, 40, 50, 60];
+  const runs = levels.map(l => EW.stress(P, b.m, P.val, l / 100, S.key));
+  const series = [['Noisy sensors', 'noise', BLUE], ['Missing readings', 'missing', ORANGE], ['Key sensor frozen', 'frozen', AQUA]].map(([name, k, color]) => ({ name, color, v: runs.map(r => r[k]) }));
+  sec('How faults affect the recommended model', `${metric} of ${b.name} as faults get stronger. A frozen sensor (${P.enc[S.key].name}) does not depend on strength.`,
+    legend(series.map(s => [s.name, s.color])) + lines('Score against fault strength', levels, series, show) + table(['Fault strength', ...series.map(s => s.name)], levels.map((l, i) => [l + '%', ...series.map(s => show(s.v[i]))])));
+
+  sec('Limits of these results', 'Model size is estimated from stored parameters and was not tested on hardware. Sensor faults are simulated. Scores apply to this dataset only.', '');
+
+  const meta = [o.author && 'Prepared by ' + o.author, 'Dataset: ' + o.source, 'Date: ' + new Date().toLocaleDateString()].filter(Boolean);
+  return `<h2>${esc(o.title || 'EdgeWise model report')}</h2>${meta.map(m => `<p class="meta">${esc(m)}</p>`).join('')}${parts.join('')}`;
+}
+
+const CSS = `.report{background:#fff;color:${INK};font:14px/1.55 system-ui,sans-serif;border:1px solid ${GRID};border-radius:12px;padding:24px;margin-top:14px;color-scheme:light}
+.report h2{font-size:24px;margin:0 0 8px}.report h3{font-size:17px;margin:0 0 4px}.report section{border-top:1px solid ${GRID};padding-top:18px;margin-top:22px;break-inside:avoid}.report p{margin:4px 0 10px}.report .meta{color:${MUT};margin:0}
+.report table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}.report th,.report td{border-bottom:1px solid ${GRID};padding:6px 8px;text-align:left}.report th{color:${MUT}}
+.report .rscroll{overflow-x:auto}.report .rtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.report .rtiles div{background:#f1f3fb;border-radius:10px;padding:10px}.report .rtiles span{color:${MUT};display:block;font-size:12px}.report .rtiles b{font-size:19px}
+.report .legend{display:flex;flex-wrap:wrap;gap:16px}.report .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+@media print{.report{border:0;padding:0}.report .rscroll svg{min-width:0!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
+const file = body => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EdgeWise report</title><style>body{margin:0 auto;max-width:760px;padding:12px}${CSS}</style></head><body><div class="report">${body}</div></body></html>`;
+return { build, file, CSS };
+})();
+</script>
+<script>(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tick = () => new Promise(r => setTimeout(r, 20));
+const fmt = v => !Number.isFinite(v) ? '-' : Math.abs(v) >= 1000 ? v.toFixed(0) : +v.toPrecision(4) + '';
+const kb = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+const BUDGETS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+const FNAME = { noise: 'Noisy sensors', missing: 'Missing readings', frozen: 'Key sensor frozen' };
+let data, cols, source, S = null, run = 0, busy = false, orig = null, fixInfo = null, fixSel = { dup: true, out: false };
+
+const status = (msg, bad) => { for (const id of ['status', 'status2']) { $(id).textContent = msg; $(id).className = bad ? 'err' : ''; } };
+function show(view) { $('home').hidden = view !== 'home'; $('app').hidden = view !== 'app'; window.scrollTo({ top: 0, behavior: 'instant' }); }
+function table(head, rows, classes = []) {
+  return '<table><thead><tr>' + head.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map((r, i) => `<tr class="${classes[i] || ''}">` + r.map(c => `<td>${c && c.html !== undefined ? c.html : esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+}
+const scoreText = v => S.P.classes ? (v * 100).toFixed(1) + '%' : v.toFixed(3);
+const bar = v => ({ html: `<div class="row" style="flex-wrap:nowrap"><div class="bar" style="width:90px"><i style="width:${Math.max(0, Math.min(1, v)) * 100}%"></i></div>${scoreText(v)}</div>` });
+const metricName = () => S.P.classes ? 'F1 score' : 'R²';
+
+/* ---------- loading ---------- */
+function load(text, name) {
+  if (busy) return;
+  try {
+    data = EW.parseCSV(text);
+    cols = EW.profile(data);
+    source = name; S = null; $('doctorCard').hidden = true;
+    show('app'); $('results').hidden = true;
+    const t = EW.guessTarget(cols);
+    showOverview();
+    $('target').innerHTML = cols.filter(c => c.type !== 'date' && c.unique > 1).map(c => `<option value="${c.i}">${esc(c.name)}</option>`).join('');
+    if (t === null) { showTask(null); status('Could not find a column suitable to predict. Choose one yourself, or check the file.', true); $('features').innerHTML = ''; $('decisions').innerHTML = ''; return; }
+    $('target').value = t;
+    chooseFeatures(t);
+    orig = data; fixInfo = null; fixSel = { dup: true, out: false }; renderDoctor(false);
+    train();
+  } catch (e) { show('home'); status('Could not read this file: ' + e.message, true); }
+}
+
+function showOverview() {
+  const missing = cols.reduce((s, c) => s + c.missing, 0);
+  $('overview').innerHTML =
+    `<div class="tiles">${[['Rows', data.rows.length], ['Columns', cols.length], ['Numeric', cols.filter(c => c.type === 'number').length], ['Missing cells', missing]].map(([k, v]) => `<div class="tile"><span class="mut">${k}</span><b>${v}</b></div>`).join('')}</div>
+     <p class="mut">${esc(source)}</p><div class="scroll" style="max-height:280px;overflow:auto">` +
+    table(['Column', 'Type', 'Missing', 'Different values', 'Range or most common'], cols.map(c => [c.name, c.type, c.missing, c.unique, c.type === 'number' ? `${fmt(c.min)} to ${fmt(c.max)}` : c.top.slice(0, 3).map(v => v[0].slice(0, 20)).join(', ')])) + '</div>';
+}
+
+function showTask(t) {
+  const box = $('taskBox'); box.hidden = t === null;
+  if (t === null) return;
+  const c = cols[t], reg = EW.taskFor(c) === 'regression';
+  box.innerHTML = `<b>Task type: ${reg ? 'Regression' : 'Classification'}</b>
+    <p>Target variable: <strong>${esc(c.name)}</strong> (${reg ? 'continuous numeric values' : `${c.unique} classes`}). ${reg ? 'The models estimate a numeric value for each record.' : 'The models assign each record to one of these classes.'}</p>`;
+}
+
+function chooseFeatures(t) {
+  showTask(t);
+  const task = EW.taskFor(cols[t]);
+  const usable = cols.filter(c => c.i !== t && !c.drop).map(c => c.i);
+  const leaks = EW.findLeaks(data, cols, t, task, usable);
+  $('features').innerHTML = cols.filter(c => c.i !== t).map(c => {
+    const why = c.drop || (leaks.includes(c.i) ? 'may give away the answer' : '');
+    return `<label class="chip"><input type="checkbox" value="${c.i}" ${why ? '' : 'checked'} ${c.drop ? 'disabled' : ''}>${esc(c.name)}${why ? ` <span class="mut">(${why})</span>` : ''}</label>`;
+  }).join('');
+}
+
+/* ---------- training ---------- */
+function setBusy(b) { busy = b; for (const el of [$('retrain'), $('harden'), $('target'), $('browse'), $('cluster'), $('again'), $('planRun'), ...document.querySelectorAll('[data-sample]')]) el.disabled = b; }
+
+async function train() {
+  const id = ++run, t = +$('target').value;
+  const feats = [...document.querySelectorAll('#features input:checked')].map(e => +e.value);
+  setBusy(true); $('results').hidden = true; $('form').innerHTML = '';
+  try {
+    status('Preparing data…'); await tick();
+    const P = EW.prepare(data, cols, t, feats);
+    S = { P, models: [] };
+    const num = P.enc.filter(e => e.num).length;
+    const d = [
+      `Task: <b>${P.task}</b> of "${esc(P.target)}"${P.classes ? ` (${P.classes.length} classes)` : ''}.`,
+      `${P.train.y.length} rows for training, ${P.val.y.length} for choosing the model, ${P.test.y.length} held back for the final check.`,
+      `Missing numbers are filled with the median, ${num} numeric column(s) are standardised and ${P.enc.length - num} text column(s) are one-hot encoded.`
+    ];
+    const notes = [...P.notes.map(esc)];
+    if (P.classes) {
+      const counts = P.classes.map((_, k) => P.train.y.filter(v => v === k).length);
+      if (Math.min(...counts) / P.train.y.length < 0.5 / P.classes.length) notes.push('Classes are imbalanced. Models are ranked by F1 score, not accuracy.');
+    }
+    if (P.n < 200) notes.push('This is a small dataset, so treat the scores as rough.');
+    const leaked = EW.findLeaks(data, cols, t, P.task, feats);
+    if (leaked.length) notes.push('A selected column may give away the answer: ' + leaked.map(i => esc(cols[i].name)).join(', ') + '.');
+    $('decisions').innerHTML = '<ul>' + d.map(x => `<li>${x}</li>`).join('') + '</ul>' + notes.map(x => `<div class="note">${x}</div>`).join('');
+
+    const list = EW.MODELS[P.task];
+    for (let i = 0; i < list.length; i++) {
+      const [name, fit] = list[i];
+      status(`Training ${name} (${i + 1} of ${list.length})…`); await tick();
+      if (id !== run) return;
+      EW.reseed(100 + i);
+      const t0 = performance.now();
+      const m = EW.fitModel(P, fit, P.train.raw, P.train.y);
+      const secs = (performance.now() - t0) / 1000;
+      S.models.push({ name, fit, m, secs, val: EW.metrics(P, P.val.y, m.predictRaw(P.val.raw)), test: EW.metrics(P, P.test.y, m.predictRaw(P.test.raw)) });
+    }
+    status('Stress testing…'); await tick();
+    // find the key sensor using the best clean model
+    const strongest = [...S.models].sort((a, b) => b.val.score - a.val.score)[0];
+    S.imp = EW.importance(P, strongest.m, P.val); S.impModel = strongest.name; S.key = S.imp[0].k;
+    $('level').value = 30; faultRun();
+    $('results').hidden = false; $('clusters').innerHTML = ''; $('hardened').innerHTML = ''; $('copied').textContent = ''; $('reportText').hidden = true;
+    renderImportance(); recommend(); buildForm(); $('planUI').hidden = true; $('planOut').innerHTML = ''; renderDoctor(true);
+    status('Done. Your results are ready below.');
+  } catch (e) { status(e.message, true); }
+  finally { setBusy(false); }
+}
+
+/* ---------- results ---------- */
+function faultRun() {
+  const level = $('level').value / 100;
+  $('lLabel').textContent = $('level').value + '%';
+  for (const x of S.models) x.stress = EW.stress(S.P, x.m, S.P.val, level, S.key);
+}
+
+function ranking() {
+  const w = $('weight').value / 100, budget = BUDGETS[$('budget').value] * 1024;
+  for (const x of S.models) {
+    x.fits = x.m.bytes <= budget * 0.8 ? 'likely to fit' : x.m.bytes <= budget ? 'borderline' : 'unlikely to fit';
+    x.total = (1 - w) * Math.max(0, x.val.score) + w * Math.max(0, x.stress.mean);
+  }
+  const order = [...S.models].sort((a, b) => (b.m.bytes <= budget) - (a.m.bytes <= budget) || b.total - a.total || a.m.bytes - b.m.bytes);
+  return { order, best: order[0], budget, w };
+}
+
+function recommend() {
+  clearReport();
+  $('sheetMsg').textContent = '';
+  const { order, best, budget, w } = ranking();
+  S.best = best;
+  $('wLabel').textContent = w === 0.5 ? 'balanced' : w < 0.5 ? `accuracy on clean data (${100 - w * 100}%)` : `surviving faults (${w * 100}%)`;
+  $('bLabel').textContent = BUDGETS[$('budget').value] + ' KB';
+  const P = S.P;
+  let base;
+  if (P.classes) {
+    const c = P.classes.map((_, k) => P.train.y.filter(v => v === k).length), major = c.indexOf(Math.max(...c));
+    base = EW.metrics(P, P.test.y, P.test.y.map(() => major)).score;
+  } else base = EW.metrics(P, P.test.y, P.test.y.map(() => P.ys.mean)).score;
+  const weak = best.test.score - base < (P.classes ? 0.05 : 0.1);
+  const worst = Object.keys(FNAME).sort((a, b) => best.stress[a] - best.stress[b])[0];
+  $('reco').innerHTML =
+    `<p class="big">${esc(best.name)}</p>
+     <div class="tiles">
+       <div class="tile"><span class="mut">${metricName()} on held-back data</span><b>${scoreText(best.test.score)}</b></div>
+       <div class="tile"><span class="mut">${P.classes ? 'Accuracy' : 'Average error (MAE)'}</span><b>${P.classes ? (best.test.accuracy * 100).toFixed(1) + '%' : fmt(best.test.mae)}</b></div>
+       <div class="tile"><span class="mut">Average ${metricName()} under faults</span><b>${scoreText(best.stress.mean)}</b></div>
+       <div class="tile"><span class="mut">Estimated model size</span><b>${kb(best.m.bytes)}</b></div>
+     </div>
+     <p class="plain"><b>In plain words:</b> ${esc(plainSummary(best))}</p>
+     <p>It has the highest weighted score ${best.m.bytes <= budget ? 'among models within your memory budget' : 'overall'}. Its weakest case is <b>${FNAME[worst].toLowerCase()}</b>.</p>
+     ${best.m.bytes > budget ? '<div class="note">No model fits this memory budget. Raise the budget or use fewer inputs.</div>' : ''}
+     ${weak ? '<div class="note">This is barely better than guessing. The inputs may not explain the target.</div>' : ''}
+     <p class="mut">Edge-readiness is estimated from stored parameters and has not been tested on hardware.</p>`;
+  $('board').innerHTML = table(['Model', metricName() + ' (clean)', metricName() + ' (faults)', 'Weighted', 'Size (est.)', 'Edge-readiness (est.)', 'Training time'],
+    order.map(x => [x.name, bar(x.val.score), bar(x.stress.mean), scoreText(x.total), kb(x.m.bytes), x.fits, x.secs.toFixed(2) + ' s']), order.map(x => x === best ? 'best' : ''));
+  $('boardNote').textContent = (P.classes ? 'F1 score balances missed cases and false alarms across classes; 100% is perfect.' : 'R² of 1 is perfect; 0 is no better than guessing the average.') + ' The leaderboard uses the model-choosing rows; the recommendation card shows the held-back rows.';
+  const n = S.models.length, over = S.models.filter(x => x.m.bytes > budget).length, next = order[1];
+  const clean = Math.max(0, best.val.score), faulty = Math.max(0, best.stress.mean);
+  $('choice').innerHTML = [
+    `${n} models were trained on the same ${P.train.y.length} rows and compared on ${P.val.y.length} other rows.`,
+    `Each got a clean-data score and an average score under sensor faults at ${$('level').value}% strength.`,
+    `Weighted score = ${Math.round((1 - w) * 100)}% clean score + ${Math.round(w * 100)}% fault score. For ${esc(best.name)}: ${scoreText(clean)} and ${scoreText(faulty)} give <b>${scoreText(best.total)}</b>.`,
+    over === n ? `No model fits the ${BUDGETS[$('budget').value]} KB memory budget, so size did not rule any out.` : over ? `${over} model(s) are larger than the ${BUDGETS[$('budget').value]} KB memory budget, so they are ranked below those that fit.` : `All models are within the ${BUDGETS[$('budget').value]} KB memory budget.`,
+    `${esc(best.name)} ranks first. Next is ${esc(next.name)} with a weighted score of ${scoreText(next.total)}${next.m.bytes > budget && over < n ? ', but it is over the memory budget' : ''}.`,
+    `It was then checked on ${P.test.y.length} rows not used for training or choosing, and scored ${scoreText(best.test.score)}.`
+  ].map(x => `<li>${x}</li>`).join('');
+  $('faults').innerHTML = table(['Model', 'No fault', ...Object.values(FNAME)], order.map(x => [x.name, bar(x.val.score), ...Object.keys(FNAME).map(f => bar(x.stress[f]))]), order.map(x => x === best ? 'best' : ''));
+  const sel = $('predModel'), keep = sel.dataset.user === '1' ? sel.value : best.name;
+  sel.innerHTML = order.map(x => `<option>${esc(x.name)}</option>`).join(''); sel.value = keep; predict();
+}
+
+function renderImportance() {
+  const max = Math.max(...S.imp.map(v => v.drop), 1e-9);
+  $('importance').innerHTML = table(['Input', 'Influence'], S.imp.slice(0, 10).map(v => [v.name, { html: `<div class="bar" style="width:220px"><i style="width:${Math.max(0, v.drop) / max * 100}%"></i></div>` }])) +
+    `<p class="mut">Measured with ${esc(S.impModel)} by scrambling one input at a time. "Key sensor frozen" freezes <b>${esc(S.P.enc[S.key].name)}</b>.</p>`;
+}
+
+/* ---------- prediction form ---------- */
+let lastAns = null;
+function buildForm() {
+  lastAns = null;
+  $('predModel').dataset.user = '';
+  $('predName').textContent = S.P.target;
+  $('form').innerHTML = S.P.enc.map((e, k) => e.num
+    ? `<label>${esc(e.name)}: <b id="v${k}">${fmt(e.med)}</b><input type="range" data-k="${k}" min="${e.min}" max="${e.max}" step="${e.integer ? 1 : (e.max - e.min) / 200 || 1}" value="${e.med}"></label>`
+    : `<label>${esc(e.name)}<select data-k="${k}">${e.cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label>`).join('');
+  predict();
+}
+function predict() {
+  if (!S || !$('form').children.length) return;
+  const x = S.models.find(m => m.name === $('predModel').value); if (!x) return;
+  const row = S.P.enc.map((e, k) => {
+    const el = $('form').querySelector(`[data-k="${k}"]`); if (!el) return e.num ? e.med : e.mode;
+    if (e.num) { $('v' + k).textContent = fmt(+el.value); return +el.value; }
+    return el.value;
+  });
+  const p = x.m.predictRaw([row])[0];
+  $('pred').textContent = S.P.classes ? S.P.classes[p] : fmt(p);
+  const P = S.P;
+  const all = S.models.map(m => { const q = m.m.predictRaw([row])[0], e = m.m.explain(row); let c = null;
+    if (P.classes) c = ['prob', 'forest', 'boost'].includes(e.kind) ? e.v[q] : e.kind === 'neighbours' ? e.v[q] / e.v.reduce((s, v) => s + v, 0) : null;
+    return { name: m.name, q, c }; });
+  const me = all.find(m => m.name === x.name);
+  $('conf').textContent = P.classes ? (me.c === null ? 'This model does not give a confidence share.' : `Confidence: ${(me.c * 100).toFixed(0)}%. This is the model's own estimate, not a guarantee.`) : '';
+  explainPrediction(x, row, p, all);
+}
+
+function explainPrediction(x, row, p, all) {
+  const P = S.P, r = x.m.explain(row), answer = P.classes ? P.classes[p] : fmt(p);
+  const shares = (title, v) => `<p>${title}</p>` + table(['Answer', 'Share'], P.classes.map((c, k) => [c, (v[k] * 100).toFixed(1) + '%']), P.classes.map((_, k) => k === p ? 'best' : ''));
+  const range = v => `${fmt(Math.min(...v))} to ${fmt(Math.max(...v))}`;
+  let how = '';
+  if (r.kind === 'path') how = `<p>Decision path. The tree evaluated these conditions in order and reached <b>${esc(answer)}</b>:</p><ol>` +
+    r.steps.map(s => `<li>${esc(s.name)} = ${esc(typeof s.value === 'number' ? fmt(s.value) : s.value)}, which ${s.op === 'is' || s.op === 'is not' ? s.op : 'is ' + s.op} ${esc(typeof s.limit === 'number' ? fmt(s.limit) : s.limit)}</li>`).join('') + '</ol>';
+  else if (r.kind === 'forest') how = shares('Ensemble vote. 30 decision trees each voted, and the answer with the largest share is selected.', r.v);
+  else if (r.kind === 'boost') how = shares(`Weighted vote across ${r.n} shallow trees. Trees with fewer training errors carry more weight.`, r.v);
+  else if (r.kind === 'neighbours') how = `<p>Nearest-neighbour vote across the ${r.v.reduce((s, v) => s + v, 0)} most similar training rows.</p>` + table(['Answer', 'Similar rows'], P.classes.map((c, k) => [c, r.v[k]]), P.classes.map((_, k) => k === p ? 'best' : ''));
+  else if (r.kind === 'values') how = `<p>Average of the ${r.v.length} most similar training rows, whose target values range from ${range(r.v)}.</p>`;
+  else if (r.kind === 'trees') how = `<p>Average of 30 tree estimates, which range from ${range(r.v)}.</p>`;
+  else if (r.kind === 'prob') how = shares(`${esc(x.name)} estimated a probability for each answer and the highest is selected. These are model estimates, not guarantees.`, r.v);
+  else if (r.kind === 'score') how = '<p>Linear SVM decision scores. The answer with the highest score is selected.</p>' + table(['Answer', 'Score'], P.classes.map((c, k) => [c, r.v[k].toFixed(2)]), P.classes.map((_, k) => k === p ? 'best' : ''));
+  else if (r.kind === 'sum') how = '<p>Linear model. The prediction is a base value plus a weighted contribution from each input, with weights fitted to the training data.</p>';
+  else how = '<p>Neural network with 16 hidden units. Its internal weights do not reduce to simple rules.</p>';
+
+  // sweep each input across its range, others held at the current values
+  const N = 21, colours = ['#4338e0', '#ff7a66', '#2fb5a8', '#d9a400', '#8a8fb8', '#2fae6a', '#b44fd4', '#5b8def'];
+  const vals = P.enc.map(e => e.num ? Array.from({ length: N }, (_, i) => { const v = e.min + (e.max - e.min) * i / (N - 1); return e.integer ? Math.round(v) : v; }) : e.cats);
+  const rows = [], at = [];
+  P.enc.forEach((_, k) => { at.push(rows.length); for (const v of vals[k]) rows.push(row.map((c, j) => j === k ? v : c)); });
+  const out = x.m.predictRaw(rows);
+  const items = P.enc.map((e, k) => {
+    const ys = out.slice(at[k], at[k] + vals[k].length), n = ys.length, cur = e.num ? Math.max(0, Math.min(1, (row[k] - e.min) / ((e.max - e.min) || 1))) : (Math.max(0, vals[k].indexOf(row[k])) + .5) / n;
+    if (P.classes) {
+      const diff = ys.map((y, i) => y !== p ? i : -1).filter(i => i >= 0), ci = Math.min(n - 1, Math.floor(cur * n));
+      const near = diff.length ? diff.reduce((b, i) => Math.abs(i - ci) < Math.abs(b - ci) ? i : b) : -1;
+      let text = `Stays ${esc(answer)} across the whole range.`;
+      if (near >= 0) text = e.num ? `Changes to ${esc(P.classes[ys[near]])} when ${esc(e.name)} is ${near < ci ? 'below' : 'above'} about ${fmt(vals[k][near])}.` : `Changes to ${esc(P.classes[ys[near]])} if ${esc(e.name)} is ${esc(vals[k][near])}.`;
+      return { e, k, ys, n, cur, score: diff.length / n, tie: near >= 0 ? Math.abs(near - ci) : 99, text };
+    }
+    const lo = Math.min(...ys), hi = Math.max(...ys);
+    return { e, k, ys, n, cur, score: hi - lo, tie: 0, text: e.num ? `${ys[n - 1] >= ys[0] ? 'Rises' : 'Falls'} as ${esc(e.name)} increases: ${fmt(ys[0])} to ${fmt(ys[n - 1])}.` : `Prediction ranges from ${fmt(lo)} to ${fmt(hi)} across categories.` };
+  }).filter(f => f.score > 0).sort((a, b) => b.score - a.score || a.tie - b.tie).slice(0, 4);
+  const gl = P.classes ? 0 : Math.min(...out), gh = P.classes ? 1 : Math.max(...out), W = 420;
+  const strip = f => {
+    const w = W / f.n; let s = `<svg viewBox="0 0 ${W} 34" role="img" aria-label="How the answer changes as ${esc(f.e.name)} varies">`;
+    if (P.classes) f.ys.forEach((y, i) => { s += `<rect x="${i * w}" y="12" width="${w + .5}" height="18" fill="${colours[y % colours.length]}"><title>${esc(f.e.num ? fmt(f.e.min + (f.e.max - f.e.min) * i / (f.n - 1)) : f.e.cats[i])}: ${esc(P.classes[y])}</title></rect>`; });
+    else { const X = i => (i + .5) * w, Y = v => 30 - (v - gl) / ((gh - gl) || 1) * 24; s += `<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${f.ys.map((y, i) => X(i) + ',' + Y(y)).join(' ')}"/>`; }
+    return s + `<path d="M${f.cur * W - 6} 0 L${f.cur * W + 6} 0 L${f.cur * W} 9 Z" fill="var(--ink)"/></svg>`;
+  };
+  const used = new Set(items.flatMap(f => f.ys)), legend = P.classes && items.length ? '<p class="legend">' + [...used].sort().map(y => `<span><i style="background:${colours[y % colours.length]}"></i>${esc(P.classes[y])}</span>`).join('') + '</p>' : '';
+  const drivers = items.length ? items.map(f => `<div class="drv"><div class="dh"><b>${esc(f.e.name)}</b><span class="v">now ${esc(f.e.num ? fmt(row[f.k]) : row[f.k])}</span></div><span>${f.text}</span>${strip(f)}</div>`).join('') + legend
+    : '<p class="mut">No single input can change this answer on its own, so it is stable around these values.</p>';
+
+  // agreement between models
+  let agree;
+  if (P.classes) { const other = all.filter(m => m.q !== p); agree = `<b>${all.length - other.length} of ${all.length} models</b> agree on ${esc(answer)}.` + (other.length ? ` Different answer: ${other.map(m => `${esc(m.name)} (${esc(P.classes[m.q])})`).join(', ')}.` : ''); }
+  else { const q = all.map(m => m.q); agree = `Models predict between <b>${fmt(Math.min(...q))}</b> and <b>${fmt(Math.max(...q))}</b>.`; }
+  const changed = P.classes && lastAns !== null && lastAns !== answer; const prev = lastAns; lastAns = answer;
+  const note = changed ? ` <b>The answer changed from ${esc(prev)} to ${esc(answer)}.</b>` : '';
+  const old = $('why').querySelector('.agree'); if (old && !changed) old.classList.remove('flash');
+  const detail = `<p class="mut">Model: ${esc(x.name)}, fitted on ${P.train.y.length} training rows. Inputs are scaled using training-set statistics before scoring.</p>${how}<h3>Every model</h3><div class="scroll">` +
+    table(['Model', 'Prediction', ...(P.classes ? ['Confidence'] : [])], all.map(m => [m.name, P.classes ? P.classes[m.q] : fmt(m.q), ...(P.classes ? [m.c === null ? '-' : (m.c * 100).toFixed(0) + '%'] : [])]), all.map(m => m.name === x.name ? 'best' : '')) + '</div>';
+  const open = $('why').querySelector('details') && $('why').querySelector('details').open;
+  $('why').innerHTML = `<p class="agree${changed ? ' flash' : ''}" role="status">${agree}${note}</p>
+    <h3>What drives this prediction</h3><p class="mut">Each strip shows how the result changes as one input moves across its range, other inputs unchanged. The marker shows where you are now.</p>${drivers}
+    <details${open ? ' open' : ''}><summary>Model details and every model's prediction</summary>${detail}</details>`;
+}
+
+/* ---------- extras ---------- */
+async function harden() {
+  if (busy || !S) return;
+  setBusy(true);
+  const x = S.best, P = S.P, level = Math.max(0.05, $('level').value / 100);
+  $('hardened').innerHTML = '<p class="mut">Retraining…</p>'; await tick();
+  try {
+    const h = EW.hardenedData(P, level);
+    EW.reseed(500);
+    const m = EW.fitModel(P, x.fit, h.raw, h.y);
+    const clean = EW.metrics(P, P.val.y, m.predictRaw(P.val.raw)).score;
+    const st = EW.stress(P, m, P.val, level, S.key);
+    const rows = [['No fault', x.val.score, clean], ...Object.keys(FNAME).map(f => [FNAME[f], x.stress[f], st[f]]), ['Average under faults', x.stress.mean, st.mean]];
+    const gain = st.mean - x.stress.mean;
+    $('hardened').innerHTML = `<h3>${esc(x.name)} at ${Math.round(level * 100)}% fault strength</h3>` +
+      table(['Condition', 'Before', 'After', 'Change'], rows.map(([n, a, b]) => [n, bar(a), bar(b), (b - a >= 0 ? '+' : '') + (S.P.classes ? ((b - a) * 100).toFixed(1) + ' points' : (b - a).toFixed(3))])) +
+      `<p>${gain > 0.005 ? 'Hardening helped under faults.' : gain < -0.005 ? 'Hardening made this model worse under faults, so keep the original.' : 'Hardening made little difference.'}</p>`;
+  } finally { setBusy(false); }
+}
+
+async function cluster() {
+  if (busy || !S) return;
+  setBusy(true); $('clusters').innerHTML = '<p class="mut">Searching for groups…</p>'; await tick();
+  try {
+    const feats = S.P.enc.map(e => e.f), r = EW.kmeans(data, cols, feats);
+    if (!r) { $('clusters').innerHTML = '<p>Clustering needs at least two numeric inputs.</p>'; return; }
+    $('clusters').innerHTML = `<p>Best result: <b>${r.k} groups</b> (silhouette ${r.silhouette.toFixed(2)}; closer to 1 means clearer separation).${r.silhouette < 0.25 ? ' The groups are weak.' : ''}</p>` +
+      table(['Group', 'Rows', ...r.features], r.groups.map((g, i) => [i + 1, g.size, ...g.centre.map(fmt)]));
+  } finally { setBusy(false); }
+}
+
+function report() {
+  const b = S.best, P = S.P;
+  const text = [`EdgeWise summary: ${source}`, `Task: ${P.task} of "${P.target}" using ${P.enc.map(e => e.name).join(', ')}`,
+    `Rows: ${P.n} (60% train, 20% model choice, 20% final check)`, `Recommended model: ${b.name}`,
+    `Held-back ${metricName()}: ${scoreText(b.test.score)}`, `Average ${metricName()} under faults (${$('level').value}%): ${scoreText(b.stress.mean)}`,
+    `Estimated size: ${kb(b.m.bytes)} (${b.fits}; not tested on hardware)`, '', 'All models (clean / faults / size):',
+    ...S.models.map(x => `- ${x.name}: ${scoreText(x.val.score)} / ${scoreText(x.stress.mean)} / ${kb(x.m.bytes)}`)].join('\n');
+  const fallback = () => { $('reportText').hidden = false; $('reportText').value = text; $('reportText').select(); $('copied').textContent = 'Copy the text from the box below.'; };
+  try { navigator.clipboard.writeText(text).then(() => { $('copied').textContent = 'Copied.'; }, fallback); } catch (e) { fallback(); }
+}
+
+/* ---------- plain-language summary ---------- */
+function plainSummary(b) {
+  const P = S.P, cls = !!P.classes, top = S.imp[0], level = $('level').value;
+  const pts = d => cls ? (Math.abs(d) * 100).toFixed(1) + ' points' : Math.abs(d).toFixed(3);
+  const key = P.enc[S.key].name, st = b.stress, clean = b.val.score;
+  const worst = Object.keys(FNAME).sort((x, y) => st[x] - st[y])[0];
+  return `${b.name} is recommended for predicting ${P.target}. It scored ${scoreText(b.test.score)} (${metricName()}) on rows it never saw during training or model selection. ` +
+    `${top.name} is the most influential input: scrambling it lowers the score by ${pts(top.drop)}, measured with ${S.impModel}. ` +
+    `At ${level}% fault strength the score goes from ${scoreText(clean)} on clean data to ${scoreText(st.noise)} with noisy sensors, ${scoreText(st.missing)} with missing readings and ${scoreText(st.frozen)} when ${key} is frozen. ` +
+    `The biggest drop comes from ${{ noise: 'noisy sensors', missing: 'missing readings', frozen: 'a frozen key sensor' }[worst]}. The model needs about ${kb(b.m.bytes)} (estimated, not tested on hardware).`;
+}
+
+/* ---------- data health check ---------- */
+const quant = (a, q) => { const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * q, lo = Math.floor(i); return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo); };
+function diagnose(t) {
+  const rows = data.rows, n = rows.length, task = EW.taskFor(cols[t]);
+  const seen = new Set(), dup = new Set();
+  rows.forEach((r, i) => { const k = r.join('\u0001'); if (seen.has(k)) dup.add(i); else seen.add(k); });
+  const out = new Set(), outCols = [], stuck = [];
+  for (const c of cols) {
+    if (c.i === t || c.type !== 'number' || c.drop) continue;
+    const v = []; let run = 1, best = 1, prev = null;
+    rows.forEach(r => {
+      const s = r[c.i];
+      if (EW.MISSING.test(s) || !EW.NUM.test(s)) { run = 1; prev = null; return; }
+      v.push(+s); run = s === prev ? run + 1 : 1; prev = s; if (run > best) best = run;
+    });
+    if (c.unique > 10 && best >= 20) stuck.push([c.name, best]);
+    if (v.length < 30) continue;
+    const q1 = quant(v, .25), q3 = quant(v, .75), iqr = q3 - q1;
+    if (!(iqr > 0)) continue;
+    const lo = q1 - 3 * iqr, hi = q3 + 3 * iqr; let cnt = 0;
+    rows.forEach((r, i) => { if (EW.NUM.test(r[c.i])) { const x = +r[c.i]; if (x < lo || x > hi) { out.add(i); cnt++; } } });
+    if (cnt) outCols.push([c.name, cnt]);
+  }
+  const missing = cols.filter(c => c.i !== t && c.missing / n > 0.2).map(c => [c.name, c.missing]);
+  let imbalance = null;
+  if (task === 'classification') {
+    const cnt = {}; rows.forEach(r => { if (!EW.MISSING.test(r[t])) cnt[r[t]] = (cnt[r[t]] || 0) + 1; });
+    const tot = Object.values(cnt).reduce((s, v) => s + v, 0), e = Object.entries(cnt).sort((x, y) => x[1] - y[1])[0];
+    if (e && e[1] / tot < 0.1) imbalance = [e[0], e[1] / tot];
+  }
+  return { n, dup, out, outCols: outCols.sort((x, y) => y[1] - x[1]), stuck, missing, imbalance };
+}
+
+function renderDoctor(done) {
+  const t = +$('target').value; if (!data || !Number.isFinite(t) || !cols[t]) return;
+  const d = diagnose(t), card = $('doctorCard'); card.hidden = false;
+  const items = [];
+  const pct = k => (k / d.n * 100).toFixed(1) + '%';
+  const fix = (id, text, on) => `<label><input type="checkbox" id="${id}" ${on ? 'checked' : ''}>${text}</label>`;
+  items.push(d.dup.size ? `<b>${d.dup.size} duplicate ${d.dup.size === 1 ? 'row' : 'rows'} (${pct(d.dup.size)}).</b> Repeated rows can make scores look better than they are.<br>${fix('fixDup', 'Remove duplicate rows', fixSel.dup)}` : 'No duplicate rows.');
+  items.push(d.out.size ? `<b>${d.out.size} ${d.out.size === 1 ? 'row' : 'rows'} (${pct(d.out.size)}) ${d.out.size === 1 ? 'has' : 'have'} a reading far outside the usual range</b> (more than 3 × the interquartile range beyond the middle half). Most affected: ${d.outCols.slice(0, 3).map(c => esc(c[0]) + ' (' + c[1] + ')').join(', ')}. These may be sensor spikes or genuine rare events.<br>${fix('fixOut', 'Remove rows with extreme readings', fixSel.out)}` : 'No extreme readings found.');
+  if (d.stuck.length) items.push(`<b>Possibly stuck sensor:</b> ${d.stuck.map(c => esc(c[0]) + ' repeats the same value for ' + c[1] + ' rows in a row').join('; ')}. This assumes the file is in time order. Check the sensor if it is.`);
+  if (d.missing.length) items.push(`<b>Many missing values:</b> ${d.missing.map(c => esc(c[0]) + ' (' + c[1] + ' rows)').join(', ')}. Consider unticking these inputs above.`);
+  if (d.imbalance) items.push(`<b>Imbalanced classes:</b> "${esc(d.imbalance[0])}" is only ${(d.imbalance[1] * 100).toFixed(1)}% of rows. Models are ranked by F1 score for this reason.`);
+  if (d.n < 200) items.push(`<b>Small dataset:</b> ${d.n} rows. Treat the scores as rough.`);
+  let html = items.map(x => `<div class="issue">${x}</div>`).join('');
+  if (d.dup.size || d.out.size) html += `<p class="row"><button class="primary" id="applyFix">Apply selected fixes and retrain</button></p>`;
+  if (fixInfo) {
+    html += `<p class="row"><button id="undoFix">Undo fixes (restore original file)</button></p>`;
+    if (done && S && S.best) {
+      const a = { rows: data.rows.length, model: S.best.name, score: S.best.test.score }, b = fixInfo.before;
+      html += `<h3>Before and after</h3>` + table(['', 'Before fixes', 'After fixes'], [['Rows', b.rows, a.rows], ['Recommended model', b.model, a.model], [metricName() + ' on held-back rows', scoreText(b.score), scoreText(a.score)]]) +
+        `<p class="mut">The held-back rows differ between the two runs, so treat small differences as noise.</p>`;
+    }
+  }
+  $('doctor').innerHTML = html;
+}
+$('doctor').addEventListener('change', e => { if (e.target.id === 'fixDup') fixSel.dup = e.target.checked; if (e.target.id === 'fixOut') fixSel.out = e.target.checked; });
+$('doctor').addEventListener('click', e => {
+  if (busy || !S || !S.best) return;
+  if (e.target.id === 'applyFix') {
+    const d = diagnose(+$('target').value), drop = new Set([...(fixSel.dup ? d.dup : []), ...(fixSel.out ? d.out : [])]);
+    if (!drop.size) return status('Tick at least one fix first.', true);
+    const keep = data.rows.filter((_, i) => !drop.has(i));
+    if (keep.length < 100) return status('Those fixes would leave fewer than 100 rows. Choose fewer fixes.', true);
+    fixInfo = { before: { rows: data.rows.length, model: S.best.name, score: S.best.test.score } };
+    data = { header: data.header, rows: keep, delim: data.delim }; cols = EW.profile(data); showOverview(); train();
+  }
+  if (e.target.id === 'undoFix') { fixInfo = null; data = orig; cols = EW.profile(data); showOverview(); train(); }
+});
+
+/* ---------- sensor budget planner ---------- */
+function subsetScore(ks, set) {
+  const P2 = { ...S.P, enc: ks.map(k => S.P.enc[k]) }, pick = r => ks.map(k => r[k]);
+  const m = EW.fitModel(P2, S.plan.fit, S.plan.raw.map(pick), S.plan.y);
+  return EW.metrics(P2, set.y, m.predictRaw(set.raw.map(pick))).score;
+}
+async function planAnalyse() {
+  if (busy || !S || !S.best) return;
+  setBusy(true);
+  try {
+    const P = S.P, d = P.enc.length, step = Math.max(1, Math.ceil(P.train.y.length / 1500));
+    const idx = P.train.y.map((_, i) => i).filter(i => i % step === 0);
+    S.plan = { fit: EW.MODELS[P.task].find(m => m[0] === 'Decision tree')[1], raw: idx.map(i => P.train.raw[i]), y: idx.map(i => P.train.y[i]), list: [] };
+    const cand = S.imp.map(v => v.k).slice(0, 12), exact = cand.length <= 8, seen = new Map();
+    const add = ks => { ks = [...ks].sort((a, b) => a - b); const key = ks.join(); if (!seen.has(key)) { const x = { ks, score: subsetScore(ks, P.val) }; seen.set(key, x); S.plan.list.push(x); } return seen.get(key); };
+    S.plan.exact = exact; S.plan.limited = d > cand.length;
+    if (exact) {
+      const total = 2 ** cand.length - 1;
+      for (let m = 1; m <= total; m++) { add(cand.filter((_, j) => (m >> j) & 1)); if (m % 8 === 0) { status(`Testing sensor combinations (${m} of ${total})…`); await tick(); } }
+    } else {
+      let cur = [];
+      while (cur.length < cand.length) {
+        let best = null; status(`Testing sensor combinations (${cur.length + 1} of ${cand.length} sensors)…`); await tick();
+        for (const k of cand) if (!cur.includes(k)) { const x = add([...cur, k]); if (!best || x.score > best.score) best = x; }
+        cur = best.ks;
+      }
+    }
+    add(P.enc.map((_, k) => k));
+    const mx = Math.max(...S.imp.map(v => v.drop), 1e-9), tot = S.imp.reduce((s, v) => s + Math.max(0, v.drop), 0) || 1, byK = new Map(S.imp.map(v => [v.k, v]));
+    $('planCosts').innerHTML = '<div class="srow shead"><span>Sensor</span><span>Value to the prediction</span><span>Cost</span></div>' + P.enc.map((e, k) => { const v = byK.get(k) || { drop: 0 };
+      return `<div class="srow"><span>${esc(e.name)}</span><span class="row" style="flex-wrap:nowrap;gap:8px"><span class="bar" style="flex:1"><i style="width:${Math.max(0, v.drop) / mx * 100}%"></i></span><span class="mut" style="min-width:3em;text-align:right">${Math.round(Math.max(0, v.drop) / tot * 100)}%</span></span><input type="number" min="0" step="any" value="1" id="pc${k}" aria-label="Cost of ${esc(e.name)}"></div>`; }).join('');
+    const full = S.plan.list.find(x => x.ks.length === d).score; S.plan.full = full;
+    $('planTarget').value = 2;
+    $('planChart').hidden = true; $('planGraph').textContent = 'Generate graph';
+    $('planUI').hidden = false; renderPlan(); status('Sensor combinations analysed.');
+  } catch (e) { status(e.message, true); } finally { setBusy(false); }
+}
+function renderPlan() {
+  const pl = S.plan, P = S.P, d = P.enc.length, allowed = +$('planTarget').value / 100, full = pl.full, target = full - allowed;
+  const cost = ks => ks.reduce((s, k) => s + (+$('pc' + k).value || 0), 0), names = ks => ks.map(k => esc(P.enc[k].name)).join(', ');
+  const loss = v => P.classes ? ((full - v) * 100).toFixed(1) + ' points' : (full - v).toFixed(3) + ' R²';
+  const change = v => { const c = full - v; return Math.abs(c) < 0.0005 ? 'None' : (c > 0 ? '-' : '+') + (P.classes ? (Math.abs(c) * 100).toFixed(1) + ' points' : Math.abs(c).toFixed(3)); };
+  $('planTL').textContent = allowed === 0 ? 'none' : P.classes ? (allowed * 100).toFixed(1) + ' percentage points' : allowed.toFixed(2) + ' R²';
+  const all = pl.list.find(x => x.ks.length === d), allCost = cost(all.ks);
+  const ok = pl.list.filter(x => x.score >= target - 1e-9).sort((a, b) => cost(a.ks) - cost(b.ks) || b.score - a.score || a.ks.length - b.ks.length), pick = ok[0];
+  const keep = pick.ks, drop = P.enc.map((_, k) => k).filter(k => !keep.includes(k)), c = cost(keep), saved = allCost - c;
+  const test = subsetScore(keep, P.test);
+  let head;
+  if (!drop.length) head = `<b>Keep all ${d} sensors.</b> At this tolerance no sensor can be removed without ${allowed === 0 ? 'losing any' : 'losing more than ' + $('planTL').textContent} of ${metricName()}. Allow a larger drop to see what could be saved.`;
+  else head = `<b>Keep ${keep.length} of ${d} sensors.</b> ${allCost > 0 && saved > 0 ? `This reduces sensor cost by ${Math.round(saved / allCost * 100)}% (${+allCost.toFixed(2)} to ${+c.toFixed(2)}) ` : 'This removes ' + drop.length + ' sensor' + (drop.length > 1 ? 's' : '') + ' '}and ${metricName()} moves from ${scoreText(full)} to ${scoreText(pick.score)}${full - pick.score > 0.0005 ? ` (${loss(pick.score)} lower)` : ''}.`;
+  const chips = (ks, cls) => ks.length ? ks.map(k => `<span class="chip ${cls}">${esc(P.enc[k].name)}</span>`).join(' ') : '<span class="mut">None</span>';
+  const rows = [];
+  for (let k = 1; k <= d; k++) { const g = pl.list.filter(x => x.ks.length === k).sort((a, b) => b.score - a.score)[0]; if (g) rows.push(g); }
+  $('planOut').innerHTML = `<div class="plain">${head}</div>
+    <div class="cols" style="margin-top:12px"><div><h3>Keep</h3><p class="row">${chips(keep, 'keep')}</p></div><div><h3>Leave out</h3><p class="row">${chips(drop, 'drop')}</p></div></div>
+    <p class="mut">Check on the held-back rows, which were not used to choose this set: ${metricName()} ${scoreText(test)}.</p>
+    <h3>Cost against accuracy</h3><p class="mut">The best set of each size. The highlighted row is the recommendation.</p><div class="scroll">` +
+    table(['Sensors', 'Which ones', 'Cost', metricName(), 'Change from all sensors'], rows.map(g => [g.ks.length, { html: names(g.ks) }, +cost(g.ks).toFixed(2), bar(g.score), change(g.score)]), rows.map(g => g.ks.join() === keep.join() ? 'best' : '')) + '</div>' +
+    `<p class="mut">Scores come from a decision tree used as a fast stand-in for the recommended model, so other models will score differently. ${pl.limited ? 'With many inputs, only the 12 most influential were searched step by step, so a better combination may exist. ' : pl.exact ? 'Every combination was tested. ' : 'Combinations were built up one sensor at a time, so a better one may exist. '}Costs use your own units.</p>`;
+  drawPlanChart();
+}
+function drawPlanChart() {
+  const pl = S.plan, P = S.P, d = P.enc.length, box = $('planChart');
+  if (!pl || box.hidden) return;
+  const cost = ks => ks.reduce((s, k) => s + (+$('pc' + k).value || 0), 0), target = pl.full - $('planTarget').value / 100;
+  const pts = pl.list.map(x => ({ x: cost(x.ks), y: x.score, n: x.ks.length, ks: x.ks })).sort((a, b) => a.x - b.x || b.y - a.y);
+  const front = []; let best = -Infinity; for (const p of pts) if (p.y > best + 1e-9) { front.push(p); best = p.y; }
+  const ok = pts.filter(p => p.y >= target - 1e-9).sort((a, b) => a.x - b.x || b.y - a.y || a.n - b.n)[0];
+  const W = 640, H = 330, L = 56, R = 18, T = 16, B = 46, xs0 = Math.max(1e-9, ...pts.map(p => p.x)), mag = 10 ** Math.floor(Math.log10(xs0 / 4)), stp = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= xs0 / 4), xs = stp * Math.ceil(xs0 / stp - 1e-9), lo = Math.min(...pts.map(p => p.y), target), hi = Math.max(...pts.map(p => p.y));
+  const y0 = Math.max(0, Math.floor((lo - 0.03) * 20) / 20), y1 = Math.min(1, Math.ceil((hi + 0.02) * 20) / 20) || 1;
+  const X = v => L + v / xs * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B), fy = v => P.classes ? Math.round(v * 100) + '%' : v.toFixed(2), fx = v => String(+v.toFixed(2));
+  const nm = p => p.ks.map(k => P.enc[k].name).join(', ');
+  let s = `<svg class="pchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chart of ${metricName()} against total sensor cost. The table above gives the same numbers.">`;
+  for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4; s += `<line class="ax" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${fy(v)}</text>`; }
+  for (let v = 0; v <= xs + 1e-9; v += stp) s += `<text x="${X(v)}" y="${H - B + 18}" text-anchor="middle">${fx(v)}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">Total sensor cost (your units)</text><text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${metricName()}</text>`;
+  s += `<line class="th" x1="${L}" x2="${W - R}" y1="${Y(target)}" y2="${Y(target)}"/><text class="thl" x="${W - R - 4}" y="${Y(target) + 16}" text-anchor="end">Lowest score you accept (${scoreText(target)})</text>`;
+  for (const p of pts) s += `<circle class="dot" cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5"><title>${p.n} sensor${p.n > 1 ? 's' : ''}: ${esc(nm(p))}. Cost ${fx(p.x)}, ${metricName()} ${scoreText(p.y)}</title></circle>`;
+  s += `<polyline class="fr" points="${front.map(p => X(p.x) + ',' + Y(p.y)).join(' ')}"/>`;
+  for (const p of front) { const r = ok && p === ok; s += `<circle class="${r ? 'rec' : 'pt'}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${r ? 8 : 5.5}"><title>${p.n} sensor${p.n > 1 ? 's' : ''}: ${esc(nm(p))}. Cost ${fx(p.x)}, ${metricName()} ${scoreText(p.y)}</title></circle><text class="lb" x="${X(p.x)}" y="${Y(p.y) - 13}" text-anchor="middle">${p.n}</text>`; }
+  s += '</svg>';
+  box.innerHTML = '<h3>Accuracy for different sensor costs</h3><p class="mut">Each grey dot is one combination of sensors. The line joins the best score available at each cost, and its labels give the number of sensors. The large ring is the recommendation. Change the costs above and the graph redraws.</p>' + s +
+    '<p class="legend"><span><i style="background:var(--line)"></i>Every combination tested</span><span><i style="background:var(--acc)"></i>Best score at each cost</span><span><i style="background:var(--signal);border:2px solid var(--acc)"></i>Recommended</span></p>';
+}
+$('planGraph').onclick = () => { const box = $('planChart'); box.hidden = !box.hidden; $('planGraph').textContent = box.hidden ? 'Generate graph' : 'Hide graph'; drawPlanChart(); };
+$('planRun').onclick = planAnalyse;
+$('planCosts').addEventListener('input', () => S && S.plan && renderPlan());
+$('planTarget').oninput = () => S && S.plan && renderPlan();
+
+/* ---------- visual report ---------- */
+let downloads = null, reportHTML = '';
+const css = document.createElement('style'); css.textContent = EWReport.CSS; document.head.appendChild(css);
+function clearReport() { reportHTML = ''; $('reportBody').hidden = true; $('reportBody').innerHTML = ''; $('download').hidden = true; $('copied').textContent = ''; $('reportText').hidden = true; }
+function generate() {
+  if (busy || !S || !S.best) return;
+  if (!$('rTitle').value.trim()) { clearReport(); $('copied').textContent = 'Enter a report name first.'; $('rTitle').focus(); return; }
+  reportHTML = EWReport.build(S, { source, level: +$('level').value, size: kb, title: $('rTitle').value.trim(), author: $('rAuthor').value.trim(), summary: plainSummary(S.best) });
+  $('reportBody').innerHTML = reportHTML; $('reportBody').hidden = false; $('download').hidden = false;
+  $('copied').textContent = 'Report ready below. Generate it again after changing any setting.';
+}
+async function download() {
+  const data = EWReport.file(reportHTML), filename = ($('rTitle').value.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'edgewise-report') + '.html';
+  try {
+    if (downloads) await downloads.save({ filename, data });
+    else if (window.claude) { $('copied').textContent = 'Downloading is not available in this view. Open the published page in a browser and try again.'; return; }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/html' })); a.download = filename; a.click(); }
+    $('copied').textContent = 'Saved. Open the file and use Print, then Save as PDF, if you need a PDF.';
+  } catch (e) { $('copied').textContent = 'The report was not saved. Press Download report to try again.'; }
+}
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; });
+
+/* ---------- fault test spreadsheet ---------- */
+function faultCSV() {
+  const P = S.P, level = +$('level').value;
+  // text beginning with = + - @ would be run as a formula by spreadsheet apps
+  const cell = v => { let s = String(v); if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const score = v => P.classes ? (v * 100).toFixed(1) + '%' : +v.toFixed(3);
+  const rows = [
+    ['EdgeWise sensor fault test'], ['Dataset', source], ['Column predicted', P.target], ['Fault strength', level + '%'],
+    ['Recommended model', S.best.name], ['Frozen input', P.enc[S.key].name], ['Score shown', P.classes ? 'F1 score' : 'R squared'], [],
+    ['Model', 'No fault', ...Object.values(FNAME), 'Average under faults', 'Change from no fault', 'Recommended'],
+    ...ranking().order.map(x => [x.name, score(x.val.score), ...Object.keys(FNAME).map(f => score(x.stress[f])), score(x.stress.mean),
+      P.classes ? ((x.stress.mean - x.val.score) * 100).toFixed(1) + ' points' : +(x.stress.mean - x.val.score).toFixed(3), x === S.best ? 'Yes' : '']),
+    [], ['Faults are simulated. The slider does not change the frozen sensor test.']
+  ];
+  return '\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+}
+async function saveSheet() {
+  if (busy || !S || !S.best) return;
+  const filename = `sensor-test-${$('level').value}pct.csv`, msg = t => { $('sheetMsg').textContent = t; };
+  try {
+    const data = faultCSV();
+    if (downloads) await downloads.save({ filename, data });
+    else if (window.claude) return msg('Downloading is not available in this view. Open the published page in a browser and try again.');
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv' })); a.download = filename; a.click(); }
+    msg('Saved ' + filename + '. Open it in Excel, Numbers or Google Sheets.');
+  } catch (e) { msg('The spreadsheet was not saved. Press Generate spreadsheet to try again.'); }
+}
+
+/* ---------- synthetic samples ---------- */
+function sample(kind) {
+  EW.reseed(2024);
+  const r = EW.rnd, g = EW.gauss, out = [];
+  if (kind === 'room') {
+    out.push('temperature_c,humidity_pct,light_lux,co2_ppm,occupancy');
+    for (let i = 0; i < 1500; i++) {
+      const o = r() < 0.35 ? 1 : 0;
+      out.push([(22 + o * 1.2 + g() * 0.9).toFixed(2), (42 + o * 3 + g() * 5).toFixed(1), Math.max(0, (o ? 390 : 120) + g() * 110).toFixed(0), Math.max(380, (o ? 850 : 520) + g() * 170).toFixed(0), o ? 'occupied' : 'empty'].join(','));
+    }
+  } else if (kind === 'machine') {
+    out.push('machine_type,air_temp_k,speed_rpm,torque_nm,vibration_mm_s,tool_wear_min,status');
+    for (let i = 0; i < 2000; i++) {
+      const type = ['L', 'M', 'H'][Math.floor(r() * 3)], air = 300 + g() * 2, rpm = 1500 + g() * 180, tq = 40 + g() * 10, wear = r() * 240, vib = 2.5 + wear / 160 + g() * 0.5;
+      const risk = (tq - 40) / 9 + (wear - 160) / 50 + (vib - 3.4) * 1.1 + g() * 0.5;
+      out.push([type, air.toFixed(1), rpm.toFixed(0), tq.toFixed(1), vib.toFixed(2), r() < 0.02 ? '' : wear.toFixed(0), risk > 1.4 ? 'failure' : 'normal'].join(','));
+    }
+  } else {
+    out.push('outdoor_temp_c,humidity_pct,people,hour,weekend,energy_kwh');
+    for (let i = 0; i < 1500; i++) {
+      const t = 28 + g() * 7, h = 40 + g() * 12, hour = Math.floor(r() * 24), wk = r() < 0.28 ? 1 : 0;
+      const p = Math.max(0, Math.round((hour > 7 && hour < 19 && !wk ? 25 : 3) + g() * 5));
+      const e = 12 + Math.max(0, t - 22) * 1.8 + p * 0.6 + h * 0.05 + (hour > 12 && hour < 17 ? 4 : 0) + g() * 2.5;
+      out.push([t.toFixed(1), h.toFixed(1), p, hour, wk ? 'yes' : 'no', e.toFixed(2)].join(','));
+    }
+  }
+  return out.join('\n');
+}
+
+/* ---------- events ---------- */
+async function readFile(f) {
+  if (!f || busy) return;
+  if (f.size > 20 * 1048576) return status('This file is over 20 MB. Use a smaller extract.', true);
+  if (/\.(xlsx?|zip|pdf|png|jpe?g)$/i.test(f.name)) return status('Only CSV or TSV text files work. In Excel, use Save As, then CSV.', true);
+  load(await f.text(), f.name);
+}
+$('browse').onclick = () => $('file').click();
+$('file').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
+const drop = $('drop');
+$('again').onclick = () => { status(''); show('home'); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const el = $(b.dataset.go); if (el.offsetParent) el.scrollIntoView(); });
+for (const ev of ['dragover', 'dragleave', 'drop']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.toggle('over', ev === 'dragover'); if (ev === 'drop') readFile(e.dataTransfer.files[0]); });
+document.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => load(sample(b.dataset.sample), 'Synthetic sample: ' + b.textContent));
+$('target').onchange = () => { chooseFeatures(+$('target').value); train(); };
+$('retrain').onclick = train;
+$('weight').oninput = recommend;
+$('budget').oninput = recommend;
+$('level').oninput = () => { $('lLabel').textContent = $('level').value + '%'; };
+$('level').onchange = () => { faultRun(); $('hardened').innerHTML = ''; recommend(); };
+$('form').addEventListener('input', predict);
+$('resetForm').onclick = () => { if (!S) return; S.P.enc.forEach((e, k) => { const el = $('form').querySelector(`[data-k="${k}"]`); if (el) el.value = e.num ? e.med : e.mode; }); predict(); };
+$('predModel').onchange = () => { $('predModel').dataset.user = '1'; predict(); };
+$('harden').onclick = harden;
+$('cluster').onclick = cluster;
+$('copy').onclick = report;
+$('gen').onclick = generate;
+$('sheet').onclick = saveSheet;
+$('toUpload').onclick = () => { window.scrollTo({ top: 0 }); $('browse').focus({ preventScroll: true }); };
+$('download').onclick = download;
+$('rTitle').oninput = $('rAuthor').oninput = clearReport;
+})();
+</script>
+<script>/* Home page: sensor fault demo and model explorer */
+(() => {
+  const $ = id => document.getElementById(id);
+  const N = 126, base = Array.from({ length: N }, (_, i) => { const x = i * 8; return 48 + 22 * Math.sin(x / 55) + 8 * Math.sin(x / 23); });
+  // fixed pseudo-random numbers so the picture is stable while the slider moves
+  const rand = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  const TEXT = {
+    clean: 'A healthy sensor. Most models do well on data like this.',
+    noise: 'Noise: readings jump around, for example from electrical interference or a cheap sensor.',
+    missing: 'Missing readings: gaps appear when a connection drops or a battery is weak. The site fills each gap with a typical value.',
+    frozen: 'Frozen sensor: the same value repeats. It looks normal at a glance, so it can mislead a model.'
+  };
+  let mode = 'clean';
+  function draw() {
+    const s = $('strength').value / 100;
+    let path = '', pen = false;
+    base.forEach((y, i) => {
+      let v = y;
+      if (mode === 'noise') v = Math.max(4, Math.min(92, y + (rand(i) - 0.5) * 70 * s));
+      if (mode === 'missing' && rand(Math.floor(i / 3)) < s * 0.8) { pen = false; return; }
+      if (mode === 'frozen' && i > N * (1 - s)) v = base[Math.floor(N * (1 - s))];
+      path += (pen ? 'L' : 'M') + (i * 8) + ',' + v.toFixed(1); pen = true;
+    });
+    $('signal').setAttribute('d', path);
+    $('signal').setAttribute('stroke', mode === 'clean' ? 'var(--signal)' : 'var(--fault)');
+    $('signalText').textContent = TEXT[mode];
+    $('strength').disabled = mode === 'clean';
+    document.querySelectorAll('[data-fault]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fault === mode));
+  }
+  document.querySelectorAll('[data-fault]').forEach(b => b.onclick = () => { mode = b.dataset.fault; draw(); });
+  $('strength').oninput = draw;
+
+  const MODELS = [
+    ['Linear regression', 'Predicts numbers', 'Fits a straight-line relationship between the inputs and a number.', 'Very small and easy to explain.', 'Misses curved patterns.'],
+    ['Logistic regression', 'Predicts categories', 'Weighs each input and turns the total into a share for each class.', 'Small, fast and a good first choice.', 'Struggles when classes are not separated by a straight boundary.'],
+    ['k-Nearest neighbours', 'Both', 'Looks up the most similar past rows and lets them vote or averages them.', 'Simple idea with no real training step.', 'Must store the training data, so it grows with the dataset.'],
+    ['Naive Bayes', 'Predicts categories', 'Uses probability, treating each input as independent.', 'Very small and fast.', 'Inputs are often related, which breaks its assumption.'],
+    ['Linear SVM', 'Predicts categories', 'Finds a boundary that leaves a wide margin between classes.', 'Small once trained.', 'This version only draws straight boundaries.'],
+    ['Decision tree', 'Both', 'Asks a series of yes or no questions about the inputs.', 'Easy to read and explain.', 'Can change a lot when the data changes slightly.'],
+    ['Random forest', 'Both', 'Combines the answers of many different decision trees.', 'Often accurate and steady.', 'Larger than a single tree.'],
+    ['AdaBoost', 'Predicts categories', 'Adds small trees one at a time, each focusing on earlier mistakes.', 'Strong results from simple parts.', 'Can be affected by wrongly labelled rows.'],
+    ['Neural network', 'Both', 'Passes inputs through a layer of connected units that learn patterns.', 'Can learn curved patterns.', 'Hard to explain.']
+  ];
+  $('modelTabs').innerHTML = MODELS.map((m, i) => `<button data-model="${i}">${m[0]}</button>`).join('');
+  function pick(i) {
+    const [name, use, how, good, weak] = MODELS[i];
+    $('modelInfo').innerHTML = `<h3>${name}</h3><p class="mut">${use === 'Both' ? 'Predicts numbers or categories' : use}</p><p>${how}</p><p><b>Strength:</b> ${good}</p><p><b>Weakness:</b> ${weak}</p>`;
+    document.querySelectorAll('[data-model]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.model === i));
+  }
+  document.querySelectorAll('[data-model]').forEach(b => b.onclick = () => pick(+b.dataset.model));
+  draw(); pick(5);
+})();
+</script>
 </body>
 </html>
